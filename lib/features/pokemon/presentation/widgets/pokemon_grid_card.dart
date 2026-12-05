@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/pokemon.dart';
+import 'pokemon_art_hero.dart';
 import 'pokemon_image.dart';
 import 'pokemon_list_tile.dart';
 import 'type_chip.dart';
@@ -14,6 +15,7 @@ class PokemonGridCard extends StatelessWidget {
     required this.pokemon,
     required this.onTap,
     this.trailing,
+    this.heroTag,
   });
 
   /// Altura de ficha: la cuadricula lo usa como `mainAxisExtent`
@@ -25,6 +27,9 @@ class PokemonGridCard extends StatelessWidget {
 
   /// Lo que va en la esquina de la imagen (el corazon de favoritos).
   final Widget? trailing;
+
+  /// Etiqueta del vuelo de la imagen al detalle; null = sin vuelo.
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -85,11 +90,14 @@ class PokemonGridCard extends StatelessWidget {
                           Center(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 16),
-                              child: PokemonImage(
-                                url: pokemon.imageUrl,
-                                size: 96,
-                                semanticLabel:
-                                    'Imagen de ${pokemon.displayName}',
+                              child: PokemonArtHero(
+                                tag: heroTag,
+                                child: PokemonImage(
+                                  url: pokemon.imageUrl,
+                                  size: 96,
+                                  semanticLabel:
+                                      'Imagen de ${pokemon.displayName}',
+                                ),
                               ),
                             ),
                           ),

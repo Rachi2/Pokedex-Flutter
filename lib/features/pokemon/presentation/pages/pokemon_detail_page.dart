@@ -21,9 +21,13 @@ import '../widgets/type_chip.dart';
 /// Si el detalle completo todavia no esta guardado (por ejemplo, sin
 /// conexion), muestra lo basico que hay del catalogo.
 class PokemonDetailPage extends ConsumerWidget {
-  const PokemonDetailPage({super.key, required this.pokemonId});
+  const PokemonDetailPage({super.key, required this.pokemonId, this.heroTag});
 
   final int pokemonId;
+
+  /// Etiqueta del vuelo de la imagen desde la lista o la ficha. Las
+  /// evoluciones y formas abren el detalle sin vuelo (null).
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +53,7 @@ class PokemonDetailPage extends ConsumerWidget {
         AsyncData(value: final PokemonDetail full) => PokemonDetailView(
           detail: full,
           typeChart: typeChart,
+          heroTag: heroTag,
           onOpenPokemon: (id) => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => PokemonDetailPage(pokemonId: id),
@@ -58,6 +63,7 @@ class PokemonDetailPage extends ConsumerWidget {
         // Todavia no hay detalle completo: lo basico del catalogo, si esta.
         AsyncData() when basic != null => _DetailBody(
           pokemon: basic,
+          heroTag: heroTag,
           footer: _DownloadNote(download: download, onRetry: retry),
         ),
         AsyncData() when download.failure != null => ErrorView(
@@ -119,9 +125,14 @@ class _DownloadNote extends StatelessWidget {
 
 /// Cuerpo del detalle: carrusel, numero, nombre, tipos y datos guardados.
 class _DetailBody extends StatelessWidget {
-  const _DetailBody({required this.pokemon, required this.footer});
+  const _DetailBody({
+    required this.pokemon,
+    required this.footer,
+    this.heroTag,
+  });
 
   final Pokemon pokemon;
+  final Object? heroTag;
 
   /// Lo que va al final: el estado de la descarga del detalle completo.
   final Widget footer;
@@ -135,7 +146,7 @@ class _DetailBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        PokemonArtCarousel(pokemon: pokemon),
+        PokemonArtCarousel(pokemon: pokemon, heroTag: heroTag),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
           child: Column(

@@ -8,6 +8,7 @@ import '../providers/catalog_provider.dart';
 import '../providers/catalog_state.dart';
 import '../widgets/catalog_state_views.dart';
 import '../widgets/catalog_toolbar.dart';
+import '../widgets/pokemon_art_hero.dart';
 import '../widgets/pokemon_grid_card.dart';
 import '../widgets/pokemon_list_tile.dart';
 import 'pokemon_detail_page.dart';
@@ -154,10 +155,17 @@ class _CatalogListState extends State<_CatalogList> {
   void _openDetail(BuildContext context, Pokemon pokemon) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PokemonDetailPage(pokemonId: pokemon.id),
+        builder: (_) => PokemonDetailPage(
+          pokemonId: pokemon.id,
+          heroTag: _heroTag(pokemon),
+        ),
       ),
     );
   }
+
+  /// Etiqueta del vuelo de la imagen al detalle desde el catalogo.
+  Object _heroTag(Pokemon pokemon) =>
+      PokemonArtHero.tagFor(HeroSource.catalog, pokemon.id);
 
   /// Corazon de cada Pokemon, conectado a favoritos.
   Widget _heart(Pokemon pokemon) =>
@@ -179,6 +187,7 @@ class _CatalogListState extends State<_CatalogList> {
               pokemon: item,
               onTap: () => _openDetail(context, item),
               trailing: _heart(item),
+              heroTag: _heroTag(item),
             );
           }, childCount: pokemon.length),
         ),
@@ -198,6 +207,7 @@ class _CatalogListState extends State<_CatalogList> {
               pokemon: item,
               onTap: () => _openDetail(context, item),
               trailing: _heart(item),
+              heroTag: _heroTag(item),
             );
           },
         ),

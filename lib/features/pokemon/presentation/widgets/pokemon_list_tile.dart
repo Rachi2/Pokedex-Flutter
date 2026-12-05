@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/pokemon.dart';
+import 'pokemon_art_hero.dart';
 import 'pokemon_image.dart';
 import 'type_chip.dart';
 
@@ -46,6 +47,7 @@ class PokemonListTile extends StatelessWidget {
     required this.pokemon,
     required this.onTap,
     this.trailing,
+    this.heroTag,
   });
 
   /// Alto fijo de cada fila (88 de tarjeta + 8 de separación). La lista lo
@@ -68,6 +70,9 @@ class PokemonListTile extends StatelessWidget {
   /// Lo que va a la derecha, con su propio toque y su propia etiqueta para
   /// el lector de pantalla.
   final Widget? trailing;
+
+  /// Etiqueta del vuelo de la imagen al detalle; null = sin vuelo.
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +108,13 @@ class PokemonListTile extends StatelessWidget {
                           color: pokemon.imageTint(theme),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: PokemonImage(
-                          url: pokemon.imageUrl,
-                          size: _imageSize,
-                          semanticLabel: 'Imagen de ${pokemon.displayName}',
+                        child: PokemonArtHero(
+                          tag: heroTag,
+                          child: PokemonImage(
+                            url: pokemon.imageUrl,
+                            size: _imageSize,
+                            semanticLabel: 'Imagen de ${pokemon.displayName}',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),

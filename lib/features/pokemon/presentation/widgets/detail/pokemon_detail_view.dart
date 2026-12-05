@@ -23,10 +23,14 @@ class PokemonDetailView extends StatefulWidget {
     required this.typeChart,
     this.onOpenPokemon,
     this.favoriteButton,
+    this.heroTag,
   });
 
   /// Corazon de favoritos junto al chip Shiny, o null para no mostrarlo.
   final Widget? favoriteButton;
+
+  /// Etiqueta del vuelo de la imagen desde el catalogo, o null.
+  final Object? heroTag;
 
   final PokemonDetail detail;
   final TypeChart? typeChart;
@@ -51,7 +55,10 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        PokemonArtCarousel(pokemon: _shiny ? pokemon.shiny : pokemon),
+        PokemonArtCarousel(
+          pokemon: _shiny ? pokemon.shiny : pokemon,
+          heroTag: widget.heroTag,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
           child: Row(

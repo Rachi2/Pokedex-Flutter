@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_art_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 import 'favorite_button.dart';
@@ -70,6 +71,7 @@ class FavoritesView extends StatelessWidget {
                 key: ValueKey(item.id),
                 pokemon: item,
                 onTap: () => onOpen(item),
+                heroTag: PokemonArtHero.tagFor(HeroSource.favorites, item.id),
                 trailing: FavoriteButton(
                   isFavorite: true,
                   pokemonName: item.displayName,

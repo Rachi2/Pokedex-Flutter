@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/pokemon.dart';
+import 'pokemon_art_hero.dart';
 import 'pokemon_image.dart';
 import 'pokemon_list_tile.dart';
 
@@ -10,9 +11,12 @@ import 'pokemon_list_tile.dart';
 /// Si el Pokémon solo tiene una imagen no hay nada que deslizar: se muestra
 /// esa, o el respaldo "Imagen no disponible" si no tiene ninguna.
 class PokemonArtCarousel extends StatefulWidget {
-  const PokemonArtCarousel({super.key, required this.pokemon});
+  const PokemonArtCarousel({super.key, required this.pokemon, this.heroTag});
 
   final Pokemon pokemon;
+
+  /// Etiqueta del vuelo desde el catálogo; aterriza en la primera imagen.
+  final Object? heroTag;
 
   @override
   State<PokemonArtCarousel> createState() => _PokemonArtCarouselState();
@@ -86,8 +90,9 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
                   allowImplicitScrolling: true,
                   itemCount: pages.length,
                   onPageChanged: (page) => setState(() => _page = page),
-                  itemBuilder: (_, index) =>
-                      Center(child: _buildImage(pages[index])),
+                  itemBuilder: (_, index) => Center(
+                    child: _buildImage(pages[index], isFirst: index == 0),
+                  ),
                 ),
                 // IgnorePointer: un dedo que empieza encima de la etiqueta o
                 // de los puntos también debe poder deslizar la imagen.
@@ -106,11 +111,15 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
     );
   }
 
-  Widget _buildImage(_ArtPage page) => PokemonImage(
-    url: page.url,
-    size: _imageSize,
-    semanticLabel: page.semanticLabel,
-    pixelated: page.pixelated,
+  /// Imagen de una diapositiva; la primera lleva el Hero del catálogo.
+  Widget _buildImage(_ArtPage page, {bool isFirst = true}) => PokemonArtHero(
+    tag: isFirst ? widget.heroTag : null,
+    child: PokemonImage(
+      url: page.url,
+      size: _imageSize,
+      semanticLabel: page.semanticLabel,
+      pixelated: page.pixelated,
+    ),
   );
 }
 
