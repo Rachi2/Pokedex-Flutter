@@ -26,6 +26,32 @@ class ConnectivityRepositoryImpl implements ConnectivityRepository {
   final Duration debounce;
   final Duration recheckInterval;
 
+  // --- Monitor compartido: uno solo para toda la app ---
+
+  /// Altavoz: un solo monitor que reparte cada estado a todos los oyentes
+  /// (el indicador y el coordinador de sincronizacion). Arranca con el
+  /// primer oyente y se apaga cuando se va el ultimo.
+  late final StreamController<ServiceStatus> _broadcast =
+      StreamController<ServiceStatus>.broadcast(
+        onListen: _startMonitor,
+        onCancel: _stopMonitor,
+      );
+
+  /// Escucha de los cambios de red del dispositivo.
+  StreamSubscription<List<ConnectivityResult>>? _networkSubscription;
+
+  /// Espera tras un cambio de red, para no comprobar en cada parpadeo.
+  Timer? _debounceTimer;
+
+  /// Comprobacion periodica cada [recheckInterval].
+  Timer? _recheckTimer;
+
+  /// Ultimo estado repartido; se le entrega al oyente que llega tarde.
+  ServiceStatus? _lastEmitted;
+
+  /// Turno de la comprobacion: si llega una mas nueva, la vieja se descarta.
+  var _ticket = 0;
+
   /// Realiza un chequeo puntual de conectividad en dos pasos:
   /// 1. Hardware (connectivity_plus).
   /// 2. Ping real a la API (solo si hay red local).
@@ -66,52 +92,78 @@ class ConnectivityRepositoryImpl implements ConnectivityRepository {
   /// Escucha continua: emite "checking" y luego el resultado de cada
   /// comprobacion. Revisa al cambiar la red (tras [debounce]) y cada
   /// [recheckInterval], y solo emite cuando el estado cambia.
+  ///
+  /// Reparto: todos los que llaman reciben el mismo monitor. El que llega
+  /// cuando ya esta en marcha recibe primero el ultimo estado conocido, sin
+  /// provocar otra comprobacion.
   @override
   Stream<ServiceStatus> watchStatus() {
-    late final StreamController<ServiceStatus> controller;
-    StreamSubscription<List<ConnectivityResult>>? networkSubscription;
-    Timer? debounceTimer;
-    Timer? recheckTimer;
-    ServiceStatus? lastEmitted;
-    var ticket = 0;
-
-    void emit(ServiceStatus status) {
-      if (status == lastEmitted) {
-        return;
+    return Stream.multi((listener) {
+      final last = _lastEmitted;
+      if (last != null) {
+        listener.add(last);
       }
-      lastEmitted = status;
 
-      controller.add(status);
+      final subscription = _broadcast.stream.listen(
+        listener.add,
+        onError: listener.addError,
+        onDone: listener.close,
+      );
+
+      listener.onCancel = subscription.cancel;
+    });
+  }
+
+  /// Reparte [status] por el altavoz, solo si cambio.
+  void _emit(ServiceStatus status) {
+    if (status == _lastEmitted) return;
+
+    _lastEmitted = status;
+    _broadcast.add(status);
+  }
+
+  /// Hace una comprobacion y reparte el resultado, si sigue siendo la mas
+  /// reciente.
+  Future<void> _evaluate() async {
+    final localTicket = ++_ticket;
+    final result = await checkNow();
+    if (localTicket == _ticket) {
+      _emit(result);
     }
+  }
 
-    Future<void> evaluate() async {
-      final localTicket = ++ticket;
-      final result = await checkNow();
-      if (localTicket != ticket) return;
-      emit(result);
-    }
+  /// Encendido: llega el primer oyente. Avisa "checking", comprueba ya y
+  /// empieza a vigilar la red y el reloj.
+  Future<void> _startMonitor() async {
+    _emit(ServiceStatus.checking);
 
-    controller = StreamController<ServiceStatus>(
-      onListen: () {
-        emit(ServiceStatus.checking);
+    unawaited(_evaluate());
 
-        unawaited(evaluate());
+    _networkSubscription = _connectivity.onConnectivityChanged.listen((_) {
+      _debounceTimer?.cancel();
+      _debounceTimer = Timer(debounce, _evaluate);
+    });
 
-        networkSubscription = _connectivity.onConnectivityChanged.listen((_) {
-          debounceTimer?.cancel();
-          debounceTimer = Timer(debounce, evaluate);
-        });
+    _recheckTimer = Timer.periodic(recheckInterval, (_) => _evaluate());
+  }
 
-        recheckTimer = Timer.periodic(recheckInterval, (_) => evaluate());
-      },
-      onCancel: () async {
-        ticket++;
-        debounceTimer?.cancel();
-        recheckTimer?.cancel();
-        await networkSubscription?.cancel();
-      },
-    );
+  /// Apagado: se fue el ultimo oyente. Para todo y olvida el ultimo estado,
+  /// asi el proximo encendido vuelve a empezar desde "checking".
+  Future<void> _stopMonitor() async {
+    _ticket++;
+    _debounceTimer?.cancel();
+    _recheckTimer?.cancel();
+    await _networkSubscription?.cancel();
 
-    return controller.stream;
+    _lastEmitted = null;
+    _networkSubscription = null;
+  }
+
+  /// Comprobacion a pedido: revisa ya, sin esperar los 30 s. Sin oyentes no
+  /// hace nada.
+  @override
+  void recheck() {
+    final listener = _broadcast.hasListener;
+    if (listener) unawaited(_evaluate());
   }
 }
