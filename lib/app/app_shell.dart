@@ -8,6 +8,7 @@ import 'package:pokedex/features/favorites/presentation/pages/favorites_page.dar
 import 'package:pokedex/features/pokemon/presentation/pages/catalog_page.dart';
 import 'package:pokedex/features/pokemon/presentation/providers/catalog_provider.dart';
 import 'package:pokedex/features/settings/presentation/pages/settings_page.dart';
+import 'package:pokedex/features/trivia/presentation/pages/trivia_page.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
 
 /// Armazon de las pantallas principales: el indicador de conectividad fijo
@@ -63,10 +64,14 @@ class _AppShellState extends ConsumerState<AppShell> {
               value: _selectedIndex,
               child: IndexedStack(
                 index: _selectedIndex,
-                children: const [
-                  CatalogPage(),
-                  FavoritesPage(),
-                  SettingsPage(),
+                children: [
+                  const CatalogPage(),
+                  const FavoritesPage(),
+                  // Desde el aviso de pocos Pokémon se salta al catálogo.
+                  TriviaPage(
+                    onOpenCatalog: () => setState(() => _selectedIndex = 0),
+                  ),
+                  const SettingsPage(),
                 ],
               ),
             ),
@@ -88,6 +93,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             icon: Icon(Icons.favorite_border),
             selectedIcon: Icon(Icons.favorite),
             label: texts.navFavorites,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(Icons.quiz),
+            label: texts.navTrivia,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),

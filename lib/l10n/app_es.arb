@@ -401,7 +401,5 @@
   "settingsDebug": "Depuración",
   "simulateOutage": "Simular API caída",
   "simulateOutageBody": "Las consultas a PokeAPI fallan aunque haya red. Sirve para probar los reintentos y el estado «Servicio no disponible».",
-  "triviaPreview": "Vista previa de la trivia",
-  "movesReverseHint": "Tócalo de nuevo para invertir el orden",
-  "triviaPreviewBody": "Una partida con datos de prueba, en español e inglés, mientras sus providers no están conectados."
+  "movesReverseHint": "Tócalo de nuevo para invertir el orden"
 }

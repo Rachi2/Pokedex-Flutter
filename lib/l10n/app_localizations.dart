@@ -1070,23 +1070,11 @@ abstract class AppLocalizations {
   /// **'Las consultas a PokeAPI fallan aunque haya red. Sirve para probar los reintentos y el estado «Servicio no disponible».'**
   String get simulateOutageBody;
 
-  /// No description provided for @triviaPreview.
-  ///
-  /// In es, this message translates to:
-  /// **'Vista previa de la trivia'**
-  String get triviaPreview;
-
   /// No description provided for @movesReverseHint.
   ///
   /// In es, this message translates to:
   /// **'Tócalo de nuevo para invertir el orden'**
   String get movesReverseHint;
-
-  /// No description provided for @triviaPreviewBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Una partida con datos de prueba, en español e inglés, mientras sus providers no están conectados.'**
-  String get triviaPreviewBody;
 }
 
 class _AppLocalizationsDelegate
