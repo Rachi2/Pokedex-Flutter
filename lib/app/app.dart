@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/l10n/locale_provider.dart';
 import 'package:pokedex/features/pokemon/pokemon_providers.dart';
+import 'package:pokedex/features/settings/domain/entities/app_settings.dart';
+import 'package:pokedex/features/settings/presentation/providers/settings_provider.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
 
 import 'app_shell.dart';
@@ -32,7 +34,10 @@ class _PokedexAppState extends ConsumerState<PokedexApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      // Tema guardado en Ajustes; mientras se lee la base, el del telefono.
+      themeMode:
+          (ref.watch(themePreferenceProvider).value ?? ThemePreference.system)
+              .themeMode,
       // Idiomas: espanol e ingles. Con locale null sigue el del telefono;
       // si el telefono esta en otro idioma, usa el primero de la lista (ingles).
       locale: ref.watch(localeProvider),

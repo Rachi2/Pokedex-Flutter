@@ -8,6 +8,7 @@ import 'package:pokedex/features/favorites/presentation/pages/favorites_page.dar
 import 'package:pokedex/features/pokemon/presentation/pages/catalog_page.dart';
 import 'package:pokedex/features/pokemon/presentation/providers/catalog_provider.dart';
 import 'package:pokedex/features/settings/presentation/pages/settings_page.dart';
+import 'package:pokedex/l10n/app_localizations.dart';
 
 /// Armazon de las pantallas principales: el indicador de conectividad fijo
 /// arriba y la barra de navegacion inferior.
@@ -24,6 +25,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final syncStatus = ref.watch(catalogSyncStatusProvider).value;
+    final texts = AppLocalizations.of(context);
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
 
@@ -76,21 +78,21 @@ class _AppShellState extends ConsumerState<AppShell> {
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.catching_pokemon_outlined),
             selectedIcon: Icon(Icons.catching_pokemon),
-            label: 'Catálogo',
+            label: texts.navCatalog,
           ),
           NavigationDestination(
             icon: Icon(Icons.favorite_border),
             selectedIcon: Icon(Icons.favorite),
-            label: 'Favoritos',
+            label: texts.navFavorites,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings),
-            label: 'Ajustes',
+            label: texts.navSettings,
           ),
         ],
       ),
