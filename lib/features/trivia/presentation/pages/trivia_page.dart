@@ -36,6 +36,7 @@ class TriviaPage extends ConsumerWidget {
         texts: texts,
         isPreparing: state is TriviaPreparing,
         onPlay: game.start,
+        onOpenCatalog: onOpenCatalog,
       ),
       TriviaNotEnough(:final available, :final needed) => TriviaNotEnoughView(
         texts: texts,
@@ -90,16 +91,23 @@ class TriviaPage extends ConsumerWidget {
 
 /// Portada conectada: los totales del jugador y los botones de ranking y
 /// logros, que abren su propia pantalla.
+///
+/// Portada con aviso: si todavía no hay suficientes Pokémon guardados para
+/// jugar (instalación nueva sin internet, por ejemplo), en vez de la portada
+/// se ve de entrada el aviso con el botón al catálogo. Se escucha en vivo,
+/// así que la portada aparece sola al llegar al mínimo.
 class _Home extends ConsumerWidget {
   const _Home({
     required this.texts,
     required this.isPreparing,
     required this.onPlay,
+    required this.onOpenCatalog,
   });
 
   final TriviaTexts texts;
   final bool isPreparing;
   final VoidCallback onPlay;
+  final VoidCallback onOpenCatalog;
 
   void _open(BuildContext context, String title, Widget body) {
     Navigator.of(context).push(
@@ -117,7 +125,25 @@ class _Home extends ConsumerWidget {
     // Mientras se leen por primera vez, ceros en vez de un cargando.
     final summary =
         ref.watch(triviaSummaryProvider).value ?? TriviaSummary.empty;
+    // Mientras se cuenta, la portada normal: el aviso solo sale con el
+    // conteo ya leído.
+    final playable = ref.watch(triviaPlayableCountProvider).value;
+    final canPlay = playable == null || TriviaRules.canPlay(playable);
 
+    return FadeOnChange(
+      value: canPlay,
+      child: canPlay
+          ? _homeView(context, summary)
+          : TriviaNotEnoughView(
+              texts: texts,
+              available: playable,
+              needed: TriviaRules.minPlayablePokemon,
+              onOpenCatalog: onOpenCatalog,
+            ),
+    );
+  }
+
+  Widget _homeView(BuildContext context, TriviaSummary summary) {
     return TriviaHomeView(
       texts: texts,
       questions: TriviaRules.questionsPerGame,
