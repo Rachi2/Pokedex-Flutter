@@ -10,6 +10,7 @@ import '../providers/catalog_provider.dart';
 import '../providers/pokemon_detail_provider.dart';
 import '../providers/pokemon_full_detail_provider.dart';
 import '../widgets/catalog_state_views.dart';
+import 'pokemon_card_page.dart';
 import '../widgets/detail/pokemon_detail_view.dart';
 import '../widgets/pokemon_art_carousel.dart';
 import '../widgets/pokemon_list_tile.dart';
@@ -37,6 +38,9 @@ class PokemonDetailPage extends ConsumerWidget {
     final typeChart = ref.watch(typeChartProvider).value;
     final syncStatus = ref.watch(catalogSyncStatusProvider).value;
     void retry() => ref.read(detailDownloadProvider(pokemonId).notifier).load();
+    // La tarjeta necesita las estadisticas. El detalle ya existe con solo la
+    // fila del catalogo, asi que se espera a que esten guardadas.
+    final canShare = detail.value?.stats.isNotEmpty ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -44,6 +48,16 @@ class PokemonDetailPage extends ConsumerWidget {
         actions: [
           ConnectivityIndicator(syncStatus: syncStatus, compact: true),
           const SizedBox(width: 4),
+          if (canShare)
+            IconButton(
+              tooltip: 'Compartir tarjeta',
+              icon: const Icon(Icons.share_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PokemonCardPage(pokemonId: pokemonId),
+                ),
+              ),
+            ),
           // El mismo corazon de la lista: marcar aqui se ve alla al volver.
           FavoriteHeart(pokemonId: pokemonId, pokemonName: basic?.displayName),
           const SizedBox(width: 8),
