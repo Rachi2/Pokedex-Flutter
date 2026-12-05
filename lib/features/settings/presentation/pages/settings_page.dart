@@ -32,8 +32,8 @@ class SettingsPage extends ConsumerWidget {
             value: ref.watch(apiOutageSimulatorProvider),
             onChanged: (enabled) {
               ref.read(apiOutageSimulatorProvider.notifier).setEnabled(enabled);
-              // El indicador comprueba la API cada 30 s; asi lo hace ya.
-              ref.invalidate(serviceStatusProvider);
+              // El monitor comprueba la API cada 30 s; asi lo hace ya.
+              ref.read(connectivityRepositoryProvider).recheck();
             },
           ),
           ListTile(
