@@ -63,6 +63,8 @@ class PokemonGridCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        // Igual que la fila: la etiqueta la pone el Semantics de adentro.
+        excludeFromSemantics: true,
         child: Stack(
           children: [
             Semantics(

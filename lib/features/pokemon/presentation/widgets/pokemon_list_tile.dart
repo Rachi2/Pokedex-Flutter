@@ -126,6 +126,9 @@ class PokemonListTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        // El lector de pantalla usa la etiqueta de adentro: sin esto veia
+        // un boton extra, sin nombre, alrededor de la fila y el corazon.
+        excludeFromSemantics: true,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
           child: Row(
