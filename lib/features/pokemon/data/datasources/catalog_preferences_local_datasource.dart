@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_filter.dart';
+import 'package:pokedex/features/pokemon/domain/entities/catalog_layout.dart';
 
 /// Memoria del buscador: guarda y lee el filtro del catalogo en la tabla
 /// preferences (clave-valor), para que la busqueda, los filtros y el orden
@@ -14,6 +15,8 @@ class CatalogPreferencesLocalDataSource {
 
   /// Clave de la fila en preferences.
   static const filterKey = 'catalog_filter';
+  /// Clave de la fila de la vista (lista o cuadricula).
+  static const layoutKey = 'catalog_layout';
 
   /// Lee el filtro guardado; si no hay o esta danado, el de por defecto.
   Future<CatalogFilter> loadFilter() async {
@@ -32,6 +35,22 @@ class CatalogPreferencesLocalDataSource {
     }
   }
 
+  /// Vista en espera: la vista guardada y cada cambio. Sin fila o con un
+  /// valor desconocido, la lista. distinct evita emitir de nuevo cuando se
+  /// escribe otra clave de preferences (el filtro, el tema...).
+  Stream<CatalogLayout> watchLayout() {
+    final table = _db.preferencesTable;
+    return (_db.select(table)..where((t) => t.key.equals(layoutKey)))
+        .watchSingleOrNull()
+        .map(
+          (row) => CatalogLayout.values.firstWhere(
+            (l) => l.name == row?.value,
+            orElse: () => CatalogLayout.list,
+          ),
+        )
+        .distinct();
+  }
+
   /// Escribe el filtro encima del anterior (una sola fila por clave).
   Future<void> saveFilter(CatalogFilter filter) {
     return _db
@@ -41,6 +60,15 @@ class CatalogPreferencesLocalDataSource {
             key: filterKey,
             value: jsonEncode(_toJson(filter)),
           ),
+        );
+  }
+
+  /// Guarda la vista por nombre ('list' o 'grid') encima de la anterior.
+  Future<void> saveLayout(CatalogLayout layout) {
+    return _db
+        .into(_db.preferencesTable)
+        .insertOnConflictUpdate(
+          PreferencesTableCompanion.insert(key: layoutKey, value: layout.name),
         );
   }
 

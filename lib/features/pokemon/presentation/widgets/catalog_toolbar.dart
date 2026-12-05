@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/catalog_filter.dart';
+import '../../domain/entities/catalog_layout.dart';
 import 'catalog_filter_sheet.dart';
-
-/// Forma de mostrar el catalogo: filas o fichas en dos columnas.
-enum CatalogLayout { list, grid }
 
 /// Nombre en pantalla de cada orden, en el idioma de la app.
 extension CatalogSortLabel on CatalogSort {

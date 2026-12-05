@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/features/pokemon/presentation/providers/catalog_layout_provider.dart';
 
 import 'app/app.dart';
 import 'core/l10n/locale_provider.dart';
@@ -32,6 +33,7 @@ Future<void> _preloadPreferences(ProviderContainer container) async {
     await Future.wait([
       container.read(themePreferenceProvider.future),
       container.read(localeLocalDataSourceProvider).loadLanguageCode(),
+      container.read(catalogLayoutProvider.future),
     ]).timeout(const Duration(seconds: 2));
     // Un turno mas para que el provider del idioma publique su estado.
     await Future<void>.delayed(Duration.zero);

@@ -1,3 +1,5 @@
+import 'package:pokedex/features/pokemon/domain/entities/catalog_layout.dart';
+
 import '../entities/catalog_sync_status.dart';
 import '../entities/pokemon.dart';
 import '../entities/catalog_filter.dart';
@@ -19,6 +21,13 @@ abstract class PokemonRepository {
 
   /// Guarda el filtro para la proxima vez que se abra la app.
   Future<void> saveFilter(CatalogFilter filter);
+
+  /// Guarda la vista (lista o cuadricula) para la proxima vez que se abra
+  /// la app.
+  Future<void> saveLayout(CatalogLayout layout);
+
+  /// Emite la vista guardada y cada cambio; lista si no hay ninguna.
+  Stream<CatalogLayout> watchLayout();
 
   /// Emite un Pokemon, o null si no esta guardado.
   Stream<Pokemon?> watchPokemon(int id);

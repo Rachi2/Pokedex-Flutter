@@ -1,5 +1,6 @@
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/database/sync_metadata_dao.dart';
+import 'package:pokedex/features/pokemon/domain/entities/catalog_layout.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_sync_status.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/repositories/pokemon_repository.dart';
@@ -45,6 +46,13 @@ class PokemonRepositoryImpl implements PokemonRepository {
   @override
   Future<void> saveFilter(CatalogFilter filter) =>
       _preferences.saveFilter(filter);
+
+  @override
+  Future<void> saveLayout(CatalogLayout layout) =>
+      _preferences.saveLayout(layout);
+
+  @override
+  Stream<CatalogLayout> watchLayout() => _preferences.watchLayout();
 
   @override
   Stream<Pokemon?> watchPokemon(int id) {

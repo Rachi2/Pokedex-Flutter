@@ -4,7 +4,10 @@ import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/core/widgets/fade_on_change.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_heart.dart';
 
+import '../../domain/entities/catalog_layout.dart';
 import '../../domain/entities/pokemon.dart';
+import '../../pokemon_providers.dart';
+import '../providers/catalog_layout_provider.dart';
 import '../providers/catalog_filter_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/catalog_state.dart';
@@ -29,11 +32,11 @@ class CatalogPage extends ConsumerStatefulWidget {
 }
 
 class _CatalogPageState extends ConsumerState<CatalogPage> {
-  var _layout = CatalogLayout.list;
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(catalogProvider);
+    // La vista guardada; la lista mientras se lee la primera vez.
+    final layout = ref.watch(catalogLayoutProvider).value ?? CatalogLayout.list;
     final notifier = ref.read(catalogProvider.notifier);
     final filterNotifier = ref.read(catalogFilterProvider.notifier);
 
@@ -55,7 +58,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       CatalogNoResults() => NoResultsView(onClear: filterNotifier.clear),
       CatalogData data => _CatalogList(
         data: data,
-        layout: _layout,
+        layout: layout,
         onLoadMore: notifier.loadMore,
         onRefresh: notifier.refresh,
       ),
@@ -70,8 +73,10 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           CatalogToolbar(
             filter: ref.watch(catalogFilterProvider),
             onFilterChanged: filterNotifier.update,
-            layout: _layout,
-            onLayoutChanged: (layout) => setState(() => _layout = layout),
+            layout: layout,
+            // Se guarda en la base; el stream redibuja con la nueva vista.
+            onLayoutChanged: (layout) =>
+                ref.read(rememberCatalogLayoutProvider).save(layout),
             savedCount: ref.watch(catalogSavedCountProvider).value,
             totalCount: ref.watch(catalogSyncStatusProvider).value?.totalRemote,
           ),
