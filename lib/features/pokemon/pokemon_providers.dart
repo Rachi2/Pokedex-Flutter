@@ -20,6 +20,7 @@ import 'domain/usecases/watch_pokemon.dart';
 import 'domain/usecases/watch_saved_count.dart';
 import 'domain/usecases/watch_pokemon_detail.dart';
 import 'domain/usecases/watch_type_chart.dart';
+import 'domain/usecases/remember_catalog_layout.dart';
 
 // Ensamblaje de la feature pokemon:
 // datasources -> coordinador -> repositorio -> casos de uso.
@@ -96,6 +97,10 @@ final watchSavedCountProvider = Provider<WatchSavedCount>((ref) {
 
 final rememberCatalogFilterProvider = Provider<RememberCatalogFilter>((ref) {
   return RememberCatalogFilter(ref.watch(pokemonRepositoryProvider));
+});
+
+final rememberCatalogLayoutProvider = Provider<RememberCatalogLayout>((ref) {
+  return RememberCatalogLayout(ref.watch(pokemonRepositoryProvider));
 });
 
 /// Custodia local del detalle: lee y escribe el detalle en Drift.

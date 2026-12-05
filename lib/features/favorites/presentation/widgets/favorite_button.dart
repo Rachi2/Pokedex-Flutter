@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 /// Corazon animado: marca o desmarca un favorito. Al marcarlo late una vez
 /// (crece y vuelve a su tamano); si el sistema pide menos animaciones, cambia
@@ -78,13 +80,21 @@ class _FavoriteButtonState extends State<FavoriteButton>
     final scheme = Theme.of(context).colorScheme;
     final name = widget.pokemonName;
     final tooltip = widget.isFavorite
-        ? 'Quitar${name == null ? '' : ' a $name'} de favoritos'
-        : 'Agregar${name == null ? '' : ' a $name'} a favoritos';
+        ? (name == null
+              ? context.texts.favoriteRemove
+              : context.texts.favoriteRemoveNamed(name))
+        : (name == null
+              ? context.texts.favoriteAdd
+              : context.texts.favoriteAddNamed(name));
 
     return IconButton(
       tooltip: tooltip,
       isSelected: widget.isFavorite,
-      onPressed: widget.onPressed,
+      onPressed: () {
+        // Toque corto de vibracion: confirma el cambio sin mirar.
+        HapticFeedback.lightImpact();
+        widget.onPressed();
+      },
       // IconButton ya garantiza 48 x 48 de area tactil.
       icon: ScaleTransition(
         scale: _scale,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_art_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 import 'favorite_button.dart';
@@ -29,9 +31,9 @@ class FavoritesView extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${item.displayName} ya no está en favoritos'),
+          content: Text(context.texts.favoriteRemoved(item.displayName)),
           action: SnackBarAction(
-            label: 'Deshacer',
+            label: context.texts.undo,
             onPressed: () => onToggle(item),
           ),
         ),
@@ -51,8 +53,7 @@ class FavoritesView extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
             child: Text(
-              '$count ${count == 1 ? 'favorito' : 'favoritos'} · disponibles '
-              'sin conexión',
+              context.texts.favoritesCount(count),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -62,7 +63,7 @@ class FavoritesView extends StatelessWidget {
         SliverPadding(
           padding: const EdgeInsets.only(bottom: 12),
           sliver: SliverFixedExtentList.builder(
-            itemExtent: PokemonListTile.height,
+            itemExtent: PokemonListTile.heightOf(context),
             itemCount: count,
             itemBuilder: (context, index) {
               final item = pokemon[index];
@@ -70,6 +71,7 @@ class FavoritesView extends StatelessWidget {
                 key: ValueKey(item.id),
                 pokemon: item,
                 onTap: () => onOpen(item),
+                heroTag: PokemonArtHero.tagFor(HeroSource.favorites, item.id),
                 trailing: FavoriteButton(
                   isFavorite: true,
                   pokemonName: item.displayName,
@@ -102,7 +104,7 @@ class _EmptyFavorites extends StatelessWidget {
             Icon(Icons.favorite_border_rounded, size: 56, color: muted),
             const SizedBox(height: 16),
             Text(
-              'Aún no tienes favoritos',
+              context.texts.favoritesEmptyTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -110,9 +112,7 @@ class _EmptyFavorites extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Toca el corazón de un Pokémon en el catálogo o en su detalle. '
-              'Tus favoritos se guardan en el teléfono y funcionan sin '
-              'conexión.',
+              context.texts.favoritesEmptyBody,
               style: theme.textTheme.bodyMedium?.copyWith(color: muted),
               textAlign: TextAlign.center,
             ),

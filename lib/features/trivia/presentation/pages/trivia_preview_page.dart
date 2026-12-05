@@ -59,7 +59,10 @@ class _TriviaPreviewPageState extends State<TriviaPreviewPage> {
       ),
   ];
 
-  var _texts = TriviaTexts.es;
+  /// Arranca en el idioma de la app; el boton ES/EN lo cambia solo aqui.
+  late var _texts = TriviaTexts.forLanguage(
+    Localizations.localeOf(context).languageCode,
+  );
   var _screen = _Screen.home;
   Timer? _timer;
 

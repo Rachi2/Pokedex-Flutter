@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/pokemon.dart';
+import 'pokemon_art_hero.dart';
 import 'pokemon_image.dart';
 import 'pokemon_list_tile.dart';
 import 'type_chip.dart';
@@ -14,17 +16,41 @@ class PokemonGridCard extends StatelessWidget {
     required this.pokemon,
     required this.onTap,
     this.trailing,
+    this.heroTag,
   });
 
-  /// Altura de ficha: la cuadricula lo usa como `mainAxisExtent`
-  /// para no medir cada una (igual que la lista con [PokemonListTile.height]).
+  /// Altura de ficha con el texto al 100 %.
   static const double height = 220;
+
+  /// Medida elástica: la altura de la ficha con el tamaño de texto del
+  /// teléfono. La cuadricula la usa como `mainAxisExtent` para no medir
+  /// cada una (igual que la lista con [PokemonListTile.heightOf]); con texto
+  /// grande, la ficha crece lo que crecen el nombre y los tipos, y la imagen
+  /// conserva su espacio.
+  static double heightOf(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    double lines(TextScaler scaler) =>
+        PokemonListTile.lineHeight(
+          textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          scaler,
+        ) +
+        PokemonListTile.lineHeight(
+          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          scaler,
+        );
+    final extra =
+        lines(MediaQuery.textScalerOf(context)) - lines(TextScaler.noScaling);
+    return (height + extra.clamp(0, double.infinity)).ceilToDouble();
+  }
 
   final Pokemon pokemon;
   final VoidCallback onTap;
 
   /// Lo que va en la esquina de la imagen (el corazon de favoritos).
   final Widget? trailing;
+
+  /// Etiqueta del vuelo de la imagen al detalle; null = sin vuelo.
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +63,13 @@ class PokemonGridCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        // Igual que la fila: la etiqueta la pone el Semantics de adentro.
+        excludeFromSemantics: true,
         child: Stack(
           children: [
             Semantics(
               button: true,
-              label: pokemon.semanticSummary,
+              label: pokemon.semanticSummaryOf(context),
               onTap: onTap,
               excludeSemantics: true,
               child: Column(
@@ -85,11 +113,15 @@ class PokemonGridCard extends StatelessWidget {
                           Center(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 16),
-                              child: PokemonImage(
-                                url: pokemon.imageUrl,
-                                size: 96,
-                                semanticLabel:
-                                    'Imagen de ${pokemon.displayName}',
+                              child: PokemonArtHero(
+                                tag: heroTag,
+                                child: PokemonImage(
+                                  url: pokemon.imageUrl,
+                                  size: 96,
+                                  semanticLabel: context.texts.imageOf(
+                                    pokemon.displayName,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

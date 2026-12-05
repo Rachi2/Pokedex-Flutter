@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/catalog_filter.dart';
 import 'type_chip.dart';
@@ -26,7 +27,8 @@ const catalogFilterTypes = <(int, String)>[
   (18, 'fairy'),
 ];
 
-/// Generaciones: id de PokeAPI, numero romano y region.
+/// Generaciones: id de PokeAPI, numero romano y region (en espanol; las
+/// que cambian en ingles estan en [_regionsEn]).
 const catalogFilterGenerations = <(int, String, String)>[
   (1, 'I', 'Kanto'),
   (2, 'II', 'Johto'),
@@ -39,18 +41,28 @@ const catalogFilterGenerations = <(int, String, String)>[
   (9, 'IX', 'Paldea'),
 ];
 
-/// Nombre en espanol de un tipo por su id, o null si no se conoce.
-String? catalogTypeLabel(int typeId) {
+/// Regiones con otro nombre en ingles.
+const _regionsEn = {'Teselia': 'Unova'};
+
+/// Nombre de una region en el idioma de la app.
+String catalogRegionLabel(BuildContext context, String region) =>
+    context.isEnglish ? (_regionsEn[region] ?? region) : region;
+
+/// Nombre de un tipo por su id en el idioma de la app, o null si no se
+/// conoce.
+String? catalogTypeLabel(BuildContext context, int typeId) {
   for (final (id, apiName) in catalogFilterTypes) {
-    if (id == typeId) return TypeStyle.of(apiName).label;
+    if (id == typeId) return TypeStyle.of(apiName).labelOf(context);
   }
   return null;
 }
 
 /// Etiqueta corta de una generacion por su id («Gen. I · Kanto»).
-String catalogGenerationLabel(int generationId) {
+String catalogGenerationLabel(BuildContext context, int generationId) {
   for (final (id, roman, region) in catalogFilterGenerations) {
-    if (id == generationId) return 'Gen. $roman · $region';
+    if (id == generationId) {
+      return 'Gen. $roman · ${catalogRegionLabel(context, region)}';
+    }
   }
   return 'Gen. $generationId';
 }
@@ -114,13 +126,13 @@ class _FilterSheetState extends State<_FilterSheet> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               children: [
                 Text(
-                  'Filtros',
+                  context.texts.filtersButton,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Tipo', style: titleStyle),
+                Text(context.texts.filterType, style: titleStyle),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -131,7 +143,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text('Generación', style: titleStyle),
+                Text(context.texts.filterGeneration, style: titleStyle),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -139,7 +151,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                   children: [
                     for (final (id, roman, region) in catalogFilterGenerations)
                       ChoiceChip(
-                        label: Text('$roman · $region'),
+                        label: Text(
+                          '$roman · ${catalogRegionLabel(context, region)}',
+                        ),
                         selected: _generationId == id,
                         onSelected: (selected) => setState(
                           () => _generationId = selected ? id : null,
@@ -162,12 +176,12 @@ class _FilterSheetState extends State<_FilterSheet> {
                           _typeId = null;
                           _generationId = null;
                         }),
-                  child: const Text('Limpiar'),
+                  child: Text(context.texts.filterClear),
                 ),
                 const Spacer(),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(_result),
-                  child: const Text('Aplicar'),
+                  child: Text(context.texts.filterApply),
                 ),
               ],
             ),
@@ -183,7 +197,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     final foreground = style.foregroundFor(brightness);
 
     return FilterChip(
-      label: Text(style.label),
+      label: Text(style.labelOf(context)),
       selected: selected,
       onSelected: (value) => setState(() => _typeId = value ? id : null),
       labelStyle: TextStyle(color: foreground, fontWeight: FontWeight.w600),

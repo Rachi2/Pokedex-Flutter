@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 
@@ -23,10 +24,14 @@ class PokemonDetailView extends StatefulWidget {
     required this.typeChart,
     this.onOpenPokemon,
     this.favoriteButton,
+    this.heroTag,
   });
 
   /// Corazon de favoritos junto al chip Shiny, o null para no mostrarlo.
   final Widget? favoriteButton;
+
+  /// Etiqueta del vuelo de la imagen desde el catalogo, o null.
+  final Object? heroTag;
 
   final PokemonDetail detail;
   final TypeChart? typeChart;
@@ -51,7 +56,10 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        PokemonArtCarousel(pokemon: _shiny ? pokemon.shiny : pokemon),
+        PokemonArtCarousel(
+          pokemon: _shiny ? pokemon.shiny : pokemon,
+          heroTag: widget.heroTag,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
           child: Row(
@@ -81,8 +89,8 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
               ),
               ?widget.favoriteButton,
               FilterChip(
-                label: const Text('Shiny'),
-                tooltip: 'Ver la versión shiny',
+                label: Text(context.texts.shinyChip),
+                tooltip: context.texts.shinyTooltip,
                 selected: _shiny,
                 showCheckmark: false,
                 onSelected: (value) => setState(() => _shiny = value),
@@ -102,7 +110,7 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
           ),
         ),
         const SizedBox(height: 24),
-        InfoSection(detail: detail, onOpenForm: widget.onOpenPokemon),
+        InfoSection(detail: detail),
         const SizedBox(height: 12),
         StatsSection(detail: detail),
         const SizedBox(height: 12),
@@ -111,7 +119,14 @@ class _PokemonDetailViewState extends State<PokemonDetailView> {
         EvolutionSection(
           chain: detail.evolutionChain,
           currentPokemonId: pokemon.id,
-          formsBySpecies: {pokemon.nationalDexNumber: detail.forms},
+          // Las formas de toda la cadena, agrupadas por especie: asi la
+          // mega de Venusaur se ve tambien desde Bulbasaur.
+          formsBySpecies: {
+            for (final form in detail.forms)
+              form.speciesId: [
+                ...detail.forms.where((f) => f.speciesId == form.speciesId),
+              ],
+          },
           onOpenPokemon: widget.onOpenPokemon,
         ),
         const SizedBox(height: 12),

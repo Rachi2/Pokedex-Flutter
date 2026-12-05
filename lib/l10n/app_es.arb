@@ -8,5 +8,400 @@
   "languageTitle": "Idioma",
   "languageSystem": "Según el sistema",
   "languageSpanish": "Español",
-  "languageEnglish": "Inglés"
+  "languageEnglish": "Inglés",
+  "themeTitle": "Tema",
+  "themeSystem": "Según el sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "settingsAppearance": "Apariencia",
+  "retry": "Reintentar",
+  "yes": "Sí",
+  "undo": "Deshacer",
+  "andSeparator": " y ",
+  "imageOf": "Imagen de {name}",
+  "@imageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imageUnavailable": "Imagen no disponible",
+  "imageUnavailableShort": "Imagen\nno disponible",
+  "pokemonSummary": "{name}, número {number}",
+  "@pokemonSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pokemonSummaryTyped": "{name}, número {number}, tipo {types}",
+  "@pokemonSummaryTyped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "sortNumber": "Número",
+  "sortName": "Nombre",
+  "sortType": "Tipo",
+  "sortBaseStatTotal": "Total base",
+  "sortAscending": "ascendente",
+  "sortDescending": "descendente",
+  "sortSemantics": "Ordenar por {sort}, {direction}",
+  "@sortSemantics": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "Buscar por nombre",
+  "searchClear": "Borrar búsqueda",
+  "filtersButton": "Filtros",
+  "viewList": "Ver en lista",
+  "viewGrid": "Ver en cuadrícula",
+  "typeFallback": "Tipo {id}",
+  "@typeFallback": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "removeTypeFilter": "Quitar filtro de tipo",
+  "removeGenerationFilter": "Quitar filtro de generación",
+  "savedPartial": "{saved} de {total} guardados: la búsqueda y los filtros solo ven los guardados.",
+  "@savedPartial": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noResultsTitle": "Ningún Pokémon coincide",
+  "noResultsBody": "Prueba con otro nombre o quita algún filtro.",
+  "clearFilters": "Quitar filtros",
+  "filterType": "Tipo",
+  "filterGeneration": "Generación",
+  "filterClear": "Limpiar",
+  "filterApply": "Aplicar",
+  "catalogLoading": "Cargando catálogo",
+  "catalogDownloadingFirst": "Descargando la primera página…",
+  "emptyTitle": "Aún no hay Pokémon guardados",
+  "emptyBody": "Conéctate a Internet para descargar el catálogo. Después podrás verlo sin conexión.",
+  "emptyOffline": "Sin conexión. Conéctate a Internet para descargar el catálogo.",
+  "emptyNothing": "No hay Pokémon para mostrar.",
+  "failureNetworkTitle": "Sin conexión",
+  "failureTimeoutTitle": "Tiempo agotado",
+  "failureServerTitle": "Servicio no disponible",
+  "failureUnknownTitle": "Algo salió mal",
+  "failureNetwork": "Sin conexión a Internet",
+  "failureTimeout": "El servidor tardó demasiado en responder",
+  "failureServer": "El servicio de Pokémon respondió con un error",
+  "failureRateLimit": "PokeAPI recibió demasiadas peticiones. Intenta en un momento",
+  "failurePartial": "PokeAPI devolvió una respuesta incompleta",
+  "failureUnknown": "Ocurrió un error inesperado",
+  "backToTop": "Volver arriba",
+  "loadingMore": "Cargando más Pokémon",
+  "loadMore": "Cargar más",
+  "seenAll": "Has visto los {count} Pokémon",
+  "@seenAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusNoData": "Aún no hay datos guardados",
+  "statusLocalData": "Datos locales · última sync {time}",
+  "@statusLocalData": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusSyncing": "Sincronizando…",
+  "statusSyncingDetail": "En línea · puedes seguir navegando",
+  "statusChecking": "Comprobando conexión",
+  "statusOnline": "En línea",
+  "statusSyncFailed": "No se pudo descargar el catálogo",
+  "statusUpdateFailed": "No se pudo actualizar · datos de {time}",
+  "@statusUpdateFailed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusUpdated": "Datos actualizados · {time}",
+  "@statusUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusConnected": "Conectado a PokeAPI",
+  "statusOffline": "Sin conexión",
+  "statusUnavailable": "Servicio no disponible",
+  "favoriteRemoved": "{name} ya no está en favoritos",
+  "@favoriteRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritesCount": "{count, plural, =1{1 favorito} other{{count} favoritos}} · disponibles sin conexión",
+  "@favoritesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesEmptyTitle": "Aún no tienes favoritos",
+  "favoritesEmptyBody": "Toca el corazón de un Pokémon en el catálogo o en su detalle. Tus favoritos se guardan en el teléfono y funcionan sin conexión.",
+  "favoritesReadError": "No se pudieron leer los favoritos.",
+  "favoriteAdd": "Agregar a favoritos",
+  "favoriteAddNamed": "Agregar a {name} a favoritos",
+  "@favoriteAddNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemove": "Quitar de favoritos",
+  "favoriteRemoveNamed": "Quitar a {name} de favoritos",
+  "@favoriteRemoveNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareCard": "Compartir tarjeta",
+  "detailDownloading": "Descargando el detalle completo…",
+  "detailOfflineNote": "El detalle completo se descarga cuando hay conexión.",
+  "savedData": "Datos guardados",
+  "nationalNumber": "Número nacional",
+  "dataSource": "Origen de los datos",
+  "localDatabase": "Base local",
+  "availableOffline": "Disponible sin conexión",
+  "artArtwork": "Artwork",
+  "artPixel": "Píxel",
+  "artOfficialOf": "Imagen oficial de {name}",
+  "@artOfficialOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artPixelOf": "Arte en píxeles de {name}",
+  "@artPixelOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artPage": "Imagen {page} de {count}: {label}",
+  "@artPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "artSwipeHint": "Desliza para cambiar de imagen",
+  "shinyChip": "Shiny",
+  "shinyTooltip": "Ver la versión shiny",
+  "statsTitle": "Estadísticas base",
+  "statsTotal": "Total {total}",
+  "@statsTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsEmpty": "Sin estadísticas registradas.",
+  "statSemantics": "{stat}: {value} de 255",
+  "@statSemantics": {
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "abilitiesTitle": "Habilidades",
+  "abilitiesEmpty": "Sin habilidades registradas.",
+  "abilityHidden": "Oculta",
+  "abilityNoEffect": "Sin descripción disponible.",
+  "matchupsTitle": "Debilidades y resistencias",
+  "matchupsMissing": "La tabla de tipos todavía no se ha descargado.",
+  "matchupSuperWeak": "Muy débil",
+  "matchupWeak": "Débil",
+  "matchupResists": "Resiste",
+  "matchupSuperResists": "Resiste mucho",
+  "matchupImmune": "Inmune",
+  "evolutionsTitle": "Evoluciones",
+  "evolutionsNone": "No evoluciona.",
+  "currentPokemon": "actual",
+  "formOf": "Forma {form} de {species}",
+  "@formOf": {
+    "placeholders": {
+      "form": {
+        "type": "String"
+      },
+      "species": {
+        "type": "String"
+      }
+    }
+  },
+  "formNormal": "Normal",
+  "infoTitle": "Datos",
+  "infoHeight": "Altura",
+  "infoWeight": "Peso",
+  "infoEggGroups": "Grupos huevo",
+  "infoForms": "Formas",
+  "movesTitle": "Movimientos",
+  "movesEmpty": "Sin movimientos registrados para esta forma.",
+  "movesAll": "Todos ({count})",
+  "@movesAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movesByLevel": "Por nivel",
+  "movesByName": "Por nombre",
+  "moveEvolution": "Evo.",
+  "moveLevel": "Nv. {level}",
+  "@moveLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "movePower": "Pot. {value}",
+  "@movePower": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "moveAccuracy": "Prec. {value}",
+  "@moveAccuracy": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "movePp": "PP {value}",
+  "@movePp": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "methodLevel": "Nivel",
+  "methodMachine": "MT",
+  "methodTutor": "Tutor",
+  "methodEgg": "Huevo",
+  "methodOther": "Otros",
+  "evoLevel": "Nivel {level}",
+  "@evoLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "evoTrade": "Intercambio",
+  "evoHolding": "con {item}",
+  "@evoHolding": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "evoFriendship": "Amistad",
+  "evoDay": "de día",
+  "evoNight": "de noche",
+  "evoLevelUp": "Subir de nivel",
+  "cardTitle": "Tarjeta",
+  "cardTitleOf": "Tarjeta de {name}",
+  "@cardTitleOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cardShare": "Compartir imagen",
+  "cardPreparing": "Preparando…",
+  "cardShareError": "No se pudo compartir la tarjeta",
+  "cardFooter": "Pokédex · datos de PokeAPI",
+  "cardSemantics": "Tarjeta de {name}, número {number}, tipo {types}, total de estadísticas {total}",
+  "@cardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "types": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cardTotal": "Total",
+  "cardAbility": "Habilidad",
+  "settingsDebug": "Depuración",
+  "simulateOutage": "Simular API caída",
+  "simulateOutageBody": "Las consultas a PokeAPI fallan aunque haya red. Sirve para probar los reintentos y el estado «Servicio no disponible».",
+  "triviaPreview": "Vista previa de la trivia",
+  "movesReverseHint": "Tócalo de nuevo para invertir el orden",
+  "triviaPreviewBody": "Una partida con datos de prueba, en español e inglés, mientras sus providers no están conectados."
 }

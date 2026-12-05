@@ -96,12 +96,17 @@ class PokemonForm {
     required this.id,
     required this.name,
     required this.isDefault,
+    required this.speciesId,
   });
 
   /// Id de PokeAPI de la forma; con el se abre su detalle.
   final int id;
   final String name;
   final bool isDefault;
+
+  /// Especie a la que pertenece (su numero de Pokedex): agrupa las formas
+  /// de toda la cadena, p. ej. la mega de Venusaur va con la especie 3.
+  final int speciesId;
 }
 
 /// Sendero para evolucionar: el disparador y sus condiciones.

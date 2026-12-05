@@ -264,10 +264,15 @@ class EvolutionSpeciesDto {
     required this.name,
     required this.evolvesFromId,
     required this.methods,
+    required this.forms,
   });
 
   final int id;
   final String name;
+
+  /// Formas de esta especie (normal, mega, gigamax...), para mostrarlas al
+  /// lado de su etapa desde cualquier punto de la cadena.
+  final List<FormDto> forms;
 
   /// null en la especie que empieza la cadena.
   final int? evolvesFromId;
@@ -287,6 +292,7 @@ class EvolutionSpeciesDto {
         json['pokemonevolutions'],
         EvolutionMethodDto.tryFromJson,
       ),
+      forms: _parseList(json['pokemons'], FormDto.tryFromJson),
     );
   }
 }

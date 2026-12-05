@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
+import 'package:pokedex/core/widgets/fade_on_change.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_heart.dart';
 
+import '../../domain/entities/catalog_layout.dart';
 import '../../domain/entities/pokemon.dart';
+import '../../pokemon_providers.dart';
+import '../providers/catalog_layout_provider.dart';
 import '../providers/catalog_filter_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/catalog_state.dart';
 import '../widgets/catalog_state_views.dart';
 import '../widgets/catalog_toolbar.dart';
+import '../widgets/pokemon_art_hero.dart';
 import '../widgets/pokemon_grid_card.dart';
 import '../widgets/pokemon_list_tile.dart';
 import 'pokemon_detail_page.dart';
@@ -26,11 +32,11 @@ class CatalogPage extends ConsumerStatefulWidget {
 }
 
 class _CatalogPageState extends ConsumerState<CatalogPage> {
-  var _layout = CatalogLayout.list;
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(catalogProvider);
+    // La vista guardada; la lista mientras se lee la primera vez.
+    final layout = ref.watch(catalogLayoutProvider).value ?? CatalogLayout.list;
     final notifier = ref.read(catalogProvider.notifier);
     final filterNotifier = ref.read(catalogFilterProvider.notifier);
 
@@ -38,8 +44,11 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     // hasta que se decida cómo mostrarlo.
     final body = switch (state) {
       CatalogLoading() => const LoadingView(),
-      CatalogEmpty(:final message) => EmptyView(
-        message: message,
+      CatalogEmpty(:final reason) => EmptyView(
+        message: switch (reason) {
+          CatalogEmptyReason.offline => context.texts.emptyOffline,
+          CatalogEmptyReason.nothing => context.texts.emptyNothing,
+        },
         onRetry: notifier.retry,
       ),
       CatalogError(:final failure) => ErrorView(
@@ -49,7 +58,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       CatalogNoResults() => NoResultsView(onClear: filterNotifier.clear),
       CatalogData data => _CatalogList(
         data: data,
-        layout: _layout,
+        layout: layout,
         onLoadMore: notifier.loadMore,
         onRefresh: notifier.refresh,
       ),
@@ -64,8 +73,10 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           CatalogToolbar(
             filter: ref.watch(catalogFilterProvider),
             onFilterChanged: filterNotifier.update,
-            layout: _layout,
-            onLayoutChanged: (layout) => setState(() => _layout = layout),
+            layout: layout,
+            // Se guarda en la base; el stream redibuja con la nueva vista.
+            onLayoutChanged: (layout) =>
+                ref.read(rememberCatalogLayoutProvider).save(layout),
             savedCount: ref.watch(catalogSavedCountProvider).value,
             totalCount: ref.watch(catalogSyncStatusProvider).value?.totalRemote,
           ),
@@ -154,10 +165,17 @@ class _CatalogListState extends State<_CatalogList> {
   void _openDetail(BuildContext context, Pokemon pokemon) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PokemonDetailPage(pokemonId: pokemon.id),
+        builder: (_) => PokemonDetailPage(
+          pokemonId: pokemon.id,
+          heroTag: _heroTag(pokemon),
+        ),
       ),
     );
   }
+
+  /// Etiqueta del vuelo de la imagen al detalle desde el catalogo.
+  Object _heroTag(Pokemon pokemon) =>
+      PokemonArtHero.tagFor(HeroSource.catalog, pokemon.id);
 
   /// Corazon de cada Pokemon, conectado a favoritos.
   Widget _heart(Pokemon pokemon) =>
@@ -171,7 +189,7 @@ class _CatalogListState extends State<_CatalogList> {
       CatalogLayout.list => SliverPadding(
         padding: const EdgeInsets.only(top: 4),
         sliver: SliverFixedExtentList(
-          itemExtent: PokemonListTile.height,
+          itemExtent: PokemonListTile.heightOf(context),
           delegate: SliverChildBuilderDelegate((context, index) {
             final item = pokemon[index];
             return PokemonListTile(
@@ -179,6 +197,7 @@ class _CatalogListState extends State<_CatalogList> {
               pokemon: item,
               onTap: () => _openDetail(context, item),
               trailing: _heart(item),
+              heroTag: _heroTag(item),
             );
           }, childCount: pokemon.length),
         ),
@@ -186,9 +205,9 @@ class _CatalogListState extends State<_CatalogList> {
       CatalogLayout.grid => SliverPadding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
         sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 220,
-            mainAxisExtent: PokemonGridCard.height,
+            mainAxisExtent: PokemonGridCard.heightOf(context),
           ),
           itemCount: pokemon.length,
           itemBuilder: (context, index) {
@@ -198,6 +217,7 @@ class _CatalogListState extends State<_CatalogList> {
               pokemon: item,
               onTap: () => _openDetail(context, item),
               trailing: _heart(item),
+              heroTag: _heroTag(item),
             );
           },
         ),
@@ -216,24 +236,29 @@ class _CatalogListState extends State<_CatalogList> {
           onRefresh: widget.onRefresh,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,
-            child: CustomScrollView(
-              controller: _scrollController,
-              // Siempre deslizable, para que el pull-to-refresh funcione aunque
-              // la lista sea corta.
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                _buildItems(context, pokemon),
-                // El pie (cargando, error o fin) va despues de los Pokemon.
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: PokemonListTile.height,
-                    child: _ListFooter(
-                      data: widget.data,
-                      onLoadMore: widget.onLoadMore,
+            // Al cambiar entre filas y fichas, la vista nueva entra con un
+            // fundido en vez de saltar de golpe.
+            child: FadeOnChange(
+              value: widget.layout,
+              child: CustomScrollView(
+                controller: _scrollController,
+                // Siempre deslizable, para que el pull-to-refresh funcione aunque
+                // la lista sea corta.
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  _buildItems(context, pokemon),
+                  // El pie (cargando, error o fin) va despues de los Pokemon.
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: PokemonListTile.heightOf(context),
+                      child: _ListFooter(
+                        data: widget.data,
+                        onLoadMore: widget.onLoadMore,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -246,7 +271,7 @@ class _CatalogListState extends State<_CatalogList> {
                 ? FloatingActionButton.small(
                     key: const ValueKey('back-to-top'),
                     heroTag: null,
-                    tooltip: 'Volver arriba',
+                    tooltip: context.texts.backToTop,
                     onPressed: _backToTop,
                     child: const Icon(Icons.keyboard_arrow_up_rounded),
                   )
@@ -281,7 +306,7 @@ class _ListFooter extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              failure.message,
+              failure.messageOf(context),
               style: muted,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -291,13 +316,13 @@ class _ListFooter extends StatelessWidget {
           TextButton.icon(
             onPressed: onLoadMore,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Reintentar'),
+            label: Text(context.texts.retry),
           ),
         ],
       );
     } else if (data.isLoadingMore) {
       child = Semantics(
-        label: 'Cargando más Pokémon',
+        label: context.texts.loadingMore,
         child: const SizedBox.square(
           dimension: 24,
           child: CircularProgressIndicator(strokeWidth: 2.5),
@@ -308,13 +333,10 @@ class _ListFooter extends StatelessWidget {
       // hubo scroll (lista corta) o para quien usa lector de pantalla.
       child = TextButton(
         onPressed: onLoadMore,
-        child: const Text('Cargar más'),
+        child: Text(context.texts.loadMore),
       );
     } else {
-      child = Text(
-        'Has visto los ${data.pokemon.length} Pokémon',
-        style: muted,
-      );
+      child = Text(context.texts.seenAll(data.pokemon.length), style: muted);
     }
 
     return Padding(

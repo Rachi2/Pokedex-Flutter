@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
+import 'package:pokedex/l10n/app_localizations.dart';
 
 import '../../../../core/di/core_providers.dart';
 import '../../../pokemon/domain/entities/catalog_sync_status.dart';
@@ -32,7 +34,7 @@ class ConnectivityIndicator extends ConsumerWidget {
     // Mientras el stream no emite, o si fallara, se muestra "Comprobando".
     final status =
         ref.watch(serviceStatusProvider).value ?? ServiceStatus.checking;
-    final look = _IndicatorLook.from(status, syncStatus);
+    final look = _IndicatorLook.from(status, syncStatus, context.texts);
     final colors = look.colorsFor(Theme.of(context).brightness);
 
     return Semantics(
@@ -222,20 +224,24 @@ class _IndicatorLook {
 
   /// Traductor de estado: combina la conexión y la sincronización en lo
   /// que se muestra.
-  factory _IndicatorLook.from(ServiceStatus status, CatalogSyncStatus? sync) {
+  factory _IndicatorLook.from(
+    ServiceStatus status,
+    CatalogSyncStatus? sync,
+    AppLocalizations texts,
+  ) {
     final lastSync = sync?.lastSyncedAt;
     final time = lastSync == null ? null : _formatTime(lastSync);
     final savedData = time == null
-        ? 'Aún no hay datos guardados'
-        : 'Datos locales · última sync $time';
+        ? texts.statusNoData
+        : texts.statusLocalData(time);
 
     // Sincronizando solo tiene sentido si la API responde.
     if (status == ServiceStatus.online && sync?.state == SyncState.syncing) {
       return _IndicatorLook(
         kind: _Kind.syncing,
         icon: Icons.sync_rounded,
-        title: 'Sincronizando…',
-        detail: 'En línea · puedes seguir navegando',
+        title: texts.statusSyncing,
+        detail: texts.statusSyncingDetail,
         time: null,
         light: _blue,
       );
@@ -245,7 +251,7 @@ class _IndicatorLook {
       ServiceStatus.checking => _IndicatorLook(
         kind: _Kind.checking,
         icon: Icons.wifi_find_rounded,
-        title: 'Comprobando conexión',
+        title: texts.statusChecking,
         detail: savedData,
         time: null,
         light: _grey,
@@ -253,13 +259,12 @@ class _IndicatorLook {
       ServiceStatus.online => _IndicatorLook(
         kind: _Kind.online,
         icon: Icons.check_circle_outline_rounded,
-        title: 'En línea',
+        title: texts.statusOnline,
         detail: switch ((sync?.state, time)) {
-          (SyncState.error, null) => 'No se pudo descargar el catálogo',
-          (SyncState.error, final String t) =>
-            'No se pudo actualizar · datos de $t',
-          (_, final String t) => 'Datos actualizados · $t',
-          _ => 'Conectado a PokeAPI',
+          (SyncState.error, null) => texts.statusSyncFailed,
+          (SyncState.error, final String t) => texts.statusUpdateFailed(t),
+          (_, final String t) => texts.statusUpdated(t),
+          _ => texts.statusConnected,
         },
         time: time,
         light: _green,
@@ -267,7 +272,7 @@ class _IndicatorLook {
       ServiceStatus.offline => _IndicatorLook(
         kind: _Kind.offline,
         icon: Icons.wifi_off_rounded,
-        title: 'Sin conexión',
+        title: texts.statusOffline,
         detail: savedData,
         time: time,
         light: _grey,
@@ -275,7 +280,7 @@ class _IndicatorLook {
       ServiceStatus.unavailable => _IndicatorLook(
         kind: _Kind.unavailable,
         icon: Icons.cloud_off_rounded,
-        title: 'Servicio no disponible',
+        title: texts.statusUnavailable,
         detail: savedData,
         time: time,
         light: _amber,

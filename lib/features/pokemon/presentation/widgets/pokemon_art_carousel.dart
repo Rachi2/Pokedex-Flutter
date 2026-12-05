@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/pokemon.dart';
+import 'pokemon_art_hero.dart';
 import 'pokemon_image.dart';
 import 'pokemon_list_tile.dart';
 
@@ -10,9 +12,12 @@ import 'pokemon_list_tile.dart';
 /// Si el Pokémon solo tiene una imagen no hay nada que deslizar: se muestra
 /// esa, o el respaldo "Imagen no disponible" si no tiene ninguna.
 class PokemonArtCarousel extends StatefulWidget {
-  const PokemonArtCarousel({super.key, required this.pokemon});
+  const PokemonArtCarousel({super.key, required this.pokemon, this.heroTag});
 
   final Pokemon pokemon;
+
+  /// Etiqueta del vuelo desde el catálogo; aterriza en la primera imagen.
+  final Object? heroTag;
 
   @override
   State<PokemonArtCarousel> createState() => _PokemonArtCarouselState();
@@ -42,15 +47,15 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
     final pages = [
       if (artworkUrl != null)
         _ArtPage(
-          label: 'Artwork',
-          semanticLabel: 'Imagen oficial de $name',
+          label: context.texts.artArtwork,
+          semanticLabel: context.texts.artOfficialOf(name),
           url: artworkUrl,
           pixelated: false,
         ),
       if (spriteUrl != null)
         _ArtPage(
-          label: 'Píxel',
-          semanticLabel: 'Arte en píxeles de $name',
+          label: context.texts.artPixel,
+          semanticLabel: context.texts.artPixelOf(name),
           url: spriteUrl,
           pixelated: true,
         ),
@@ -69,7 +74,7 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
                 pages.isEmpty
                     ? _ArtPage(
                         label: '',
-                        semanticLabel: 'Imagen de $name',
+                        semanticLabel: context.texts.imageOf(name),
                         url: null,
                         pixelated: false,
                       )
@@ -86,8 +91,9 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
                   allowImplicitScrolling: true,
                   itemCount: pages.length,
                   onPageChanged: (page) => setState(() => _page = page),
-                  itemBuilder: (_, index) =>
-                      Center(child: _buildImage(pages[index])),
+                  itemBuilder: (_, index) => Center(
+                    child: _buildImage(pages[index], isFirst: index == 0),
+                  ),
                 ),
                 // IgnorePointer: un dedo que empieza encima de la etiqueta o
                 // de los puntos también debe poder deslizar la imagen.
@@ -106,11 +112,15 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
     );
   }
 
-  Widget _buildImage(_ArtPage page) => PokemonImage(
-    url: page.url,
-    size: _imageSize,
-    semanticLabel: page.semanticLabel,
-    pixelated: page.pixelated,
+  /// Imagen de una diapositiva; la primera lleva el Hero del catálogo.
+  Widget _buildImage(_ArtPage page, {bool isFirst = true}) => PokemonArtHero(
+    tag: isFirst ? widget.heroTag : null,
+    child: PokemonImage(
+      url: page.url,
+      size: _imageSize,
+      semanticLabel: page.semanticLabel,
+      pixelated: page.pixelated,
+    ),
   );
 }
 
@@ -148,8 +158,8 @@ class _PageOverlay extends StatelessWidget {
     final animate = !MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
-      label: 'Imagen ${page + 1} de $pageCount: $label',
-      hint: 'Desliza para cambiar de imagen',
+      label: context.texts.artPage(page + 1, pageCount, label),
+      hint: context.texts.artSwipeHint,
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
