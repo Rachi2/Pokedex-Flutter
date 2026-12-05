@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/l10n/locale_provider.dart';
 import 'package:pokedex/features/pokemon/pokemon_providers.dart';
+import 'package:pokedex/l10n/app_localizations.dart';
 
 import 'app_shell.dart';
 import 'theme.dart';
@@ -26,11 +28,16 @@ class _PokedexAppState extends ConsumerState<PokedexApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Pokedex',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      // Idiomas: espanol e ingles. Con locale null sigue el del telefono;
+      // si el telefono esta en otro idioma, usa el primero de la lista (ingles).
+      locale: ref.watch(localeProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: const AppShell(),
     );
   }
