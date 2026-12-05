@@ -78,24 +78,35 @@ class _ImageFallback extends StatelessWidget {
         dimension: size,
         child: CustomPaint(
           painter: _DashedBorderPainter(color: scheme.outline),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.image_not_supported_outlined,
-                size: size * (showText ? 0.28 : 0.4),
-                color: scheme.onSurfaceVariant,
+          // Con texto grande el contenido se achica hasta caber en el
+          // cuadro en vez de desbordarse; el lector de pantalla igual dice
+          // la etiqueta completa.
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.image_not_supported_outlined,
+                    size: size * (showText ? 0.28 : 0.4),
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  if (showText) ...[
+                    const SizedBox(height: 6),
+                    // Salto de línea fijo: con texto grande se achica
+                    // entero en vez de cortar las palabras por la mitad.
+                    Text(
+                      'Imagen\nno disponible',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ],
               ),
-              if (showText) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Imagen no disponible',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

@@ -180,7 +180,7 @@ class _CatalogListState extends State<_CatalogList> {
       CatalogLayout.list => SliverPadding(
         padding: const EdgeInsets.only(top: 4),
         sliver: SliverFixedExtentList(
-          itemExtent: PokemonListTile.height,
+          itemExtent: PokemonListTile.heightOf(context),
           delegate: SliverChildBuilderDelegate((context, index) {
             final item = pokemon[index];
             return PokemonListTile(
@@ -196,9 +196,9 @@ class _CatalogListState extends State<_CatalogList> {
       CatalogLayout.grid => SliverPadding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
         sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 220,
-            mainAxisExtent: PokemonGridCard.height,
+            mainAxisExtent: PokemonGridCard.heightOf(context),
           ),
           itemCount: pokemon.length,
           itemBuilder: (context, index) {
@@ -241,7 +241,7 @@ class _CatalogListState extends State<_CatalogList> {
                   // El pie (cargando, error o fin) va despues de los Pokemon.
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: PokemonListTile.height,
+                      height: PokemonListTile.heightOf(context),
                       child: _ListFooter(
                         data: widget.data,
                         onLoadMore: widget.onLoadMore,

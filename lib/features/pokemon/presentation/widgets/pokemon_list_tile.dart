@@ -50,10 +50,45 @@ class PokemonListTile extends StatelessWidget {
     this.heroTag,
   });
 
-  /// Alto fijo de cada fila (88 de tarjeta + 8 de separación). La lista lo
-  /// usa como `itemExtent`, así no tiene que medir cada fila para saber
-  /// dónde va el scroll.
+  /// Alto de cada fila con el texto al 100 % (88 de tarjeta + 8 de
+  /// separación). Las filas grises de carga, que no tienen texto, usan este.
   static const double height = 96;
+
+  /// Alto a la medida: el alto de la fila con el tamaño de texto del
+  /// teléfono. La lista lo usa como `itemExtent`, así sigue sin medir cada
+  /// fila para saber dónde va el scroll, pero con texto grande la fila
+  /// crece lo justo para el nombre y los tipos en vez de desbordarse.
+  static double heightOf(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final name = lineHeight(
+      textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      scaler,
+    );
+    // El chip suma 3 de relleno arriba y 3 abajo (TypeChip).
+    final chip =
+        lineHeight(
+          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          scaler,
+        ) +
+        6;
+    final content = (name + 6 + chip).clamp(_boxSize, double.infinity);
+    // 12 + 12 de relleno de la tarjeta y 4 + 4 de margen.
+    return (content + 24 + margin.vertical).ceilToDouble();
+  }
+
+  /// Regla del texto: cuánto mide una línea de [style] con [scaler].
+  static double lineHeight(TextStyle? style, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: 'Ág', style: style),
+      textScaler: scaler,
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
 
   /// Margen de cada tarjeta; las filas grises de carga usan el mismo.
   static const EdgeInsets margin = EdgeInsets.symmetric(

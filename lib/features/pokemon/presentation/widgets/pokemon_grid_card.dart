@@ -18,9 +18,29 @@ class PokemonGridCard extends StatelessWidget {
     this.heroTag,
   });
 
-  /// Altura de ficha: la cuadricula lo usa como `mainAxisExtent`
-  /// para no medir cada una (igual que la lista con [PokemonListTile.height]).
+  /// Altura de ficha con el texto al 100 %.
   static const double height = 220;
+
+  /// Medida elástica: la altura de la ficha con el tamaño de texto del
+  /// teléfono. La cuadricula la usa como `mainAxisExtent` para no medir
+  /// cada una (igual que la lista con [PokemonListTile.heightOf]); con texto
+  /// grande, la ficha crece lo que crecen el nombre y los tipos, y la imagen
+  /// conserva su espacio.
+  static double heightOf(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    double lines(TextScaler scaler) =>
+        PokemonListTile.lineHeight(
+          textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          scaler,
+        ) +
+        PokemonListTile.lineHeight(
+          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          scaler,
+        );
+    final extra =
+        lines(MediaQuery.textScalerOf(context)) - lines(TextScaler.noScaling);
+    return (height + extra.clamp(0, double.infinity)).ceilToDouble();
+  }
 
   final Pokemon pokemon;
   final VoidCallback onTap;

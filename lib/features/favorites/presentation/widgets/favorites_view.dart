@@ -63,7 +63,7 @@ class FavoritesView extends StatelessWidget {
         SliverPadding(
           padding: const EdgeInsets.only(bottom: 12),
           sliver: SliverFixedExtentList.builder(
-            itemExtent: PokemonListTile.height,
+            itemExtent: PokemonListTile.heightOf(context),
             itemCount: count,
             itemBuilder: (context, index) {
               final item = pokemon[index];
