@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/widgets/fade_on_change.dart';
 import 'package:pokedex/features/connectivity/presentation/widgets/connectivity_indicator.dart';
 import 'package:pokedex/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:pokedex/features/pokemon/presentation/pages/catalog_page.dart';
@@ -54,10 +55,18 @@ class _AppShellState extends ConsumerState<AppShell> {
           if (!isLandscape) ConnectivityIndicator(syncStatus: syncStatus),
           Expanded(
             // IndexedStack mantiene cada pestaña viva al cambiar de una a otra,
-            // asi el catalogo no pierde la posicion del scroll.
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: const [CatalogPage(), FavoritesPage(), SettingsPage()],
+            // asi el catalogo no pierde la posicion del scroll. El fundido
+            // suaviza el cambio sin reconstruir las pestañas.
+            child: FadeOnChange(
+              value: _selectedIndex,
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: const [
+                  CatalogPage(),
+                  FavoritesPage(),
+                  SettingsPage(),
+                ],
+              ),
             ),
           ),
         ],

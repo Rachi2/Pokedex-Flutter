@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Corazon animado: marca o desmarca un favorito. Al marcarlo late una vez
 /// (crece y vuelve a su tamano); si el sistema pide menos animaciones, cambia
@@ -84,7 +85,11 @@ class _FavoriteButtonState extends State<FavoriteButton>
     return IconButton(
       tooltip: tooltip,
       isSelected: widget.isFavorite,
-      onPressed: widget.onPressed,
+      onPressed: () {
+        // Toque corto de vibracion: confirma el cambio sin mirar.
+        HapticFeedback.lightImpact();
+        widget.onPressed();
+      },
       // IconButton ya garantiza 48 x 48 de area tactil.
       icon: ScaleTransition(
         scale: _scale,

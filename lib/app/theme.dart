@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 /// Tema de la app. Material 3 con un color semilla (rojo Pokédex):
@@ -40,6 +41,15 @@ abstract final class AppTheme {
       ),
       // Objetivos táctiles de al menos 48x48.
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      // Paso entre pantallas: en Android la nueva entra con un fundido y un
+      // deslizamiento corto (el estilo actual de Material); en iOS, el
+      // deslizamiento lateral propio del sistema.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 }

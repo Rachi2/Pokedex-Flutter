@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/widgets/fade_on_change.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_heart.dart';
 
 import '../../domain/entities/pokemon.dart';
@@ -226,24 +227,29 @@ class _CatalogListState extends State<_CatalogList> {
           onRefresh: widget.onRefresh,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,
-            child: CustomScrollView(
-              controller: _scrollController,
-              // Siempre deslizable, para que el pull-to-refresh funcione aunque
-              // la lista sea corta.
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                _buildItems(context, pokemon),
-                // El pie (cargando, error o fin) va despues de los Pokemon.
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: PokemonListTile.height,
-                    child: _ListFooter(
-                      data: widget.data,
-                      onLoadMore: widget.onLoadMore,
+            // Al cambiar entre filas y fichas, la vista nueva entra con un
+            // fundido en vez de saltar de golpe.
+            child: FadeOnChange(
+              value: widget.layout,
+              child: CustomScrollView(
+                controller: _scrollController,
+                // Siempre deslizable, para que el pull-to-refresh funcione aunque
+                // la lista sea corta.
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  _buildItems(context, pokemon),
+                  // El pie (cargando, error o fin) va despues de los Pokemon.
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: PokemonListTile.height,
+                      child: _ListFooter(
+                        data: widget.data,
+                        onLoadMore: widget.onLoadMore,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
