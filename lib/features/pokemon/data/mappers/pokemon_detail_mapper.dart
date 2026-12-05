@@ -103,6 +103,20 @@ class PokemonDetailMapper {
               isDefault: form.isDefault,
               updatedAt: updatedAt,
             ),
+        // Las otras formas de la cadena (la mega de Venusaur desde
+        // Bulbasaur). La normal de cada especie ya viene del catalogo.
+        if (dto.evolutionChain != null)
+          for (final species in dto.evolutionChain!.species)
+            if (species.id != dto.pokemon.dexNumber)
+              for (final form in species.forms)
+                if (!form.isDefault)
+                  PokemonRow(
+                    id: form.id,
+                    dexNumber: species.id,
+                    name: form.name,
+                    isDefault: false,
+                    updatedAt: updatedAt,
+                  ),
       ],
       chainSpecies: [
         if (chainId != null)
@@ -192,7 +206,12 @@ class PokemonDetailMapper {
       eggGroups: [for (final group in rows.eggGroups) group.name],
       forms: [
         for (final form in rows.forms)
-          PokemonForm(id: form.id, name: form.name, isDefault: form.isDefault),
+          PokemonForm(
+            id: form.id,
+            name: form.name,
+            isDefault: form.isDefault,
+            speciesId: form.dexNumber,
+          ),
       ],
       evolutionChain: species.isEmpty
           ? null

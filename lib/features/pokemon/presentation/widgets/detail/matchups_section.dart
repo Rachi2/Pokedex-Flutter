@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 
@@ -24,25 +25,23 @@ class MatchupsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final chart = typeChart;
     if (chart == null) {
-      return const DetailSection(
-        title: 'Debilidades y resistencias',
-        child: DetailEmptyNote(
-          'La tabla de tipos todavía no se ha descargado.',
-        ),
+      return DetailSection(
+        title: context.texts.matchupsTitle,
+        child: DetailEmptyNote(context.texts.matchupsMissing),
       );
     }
 
     final matchups = TypeMatchups.of(chart, [for (final t in types) t.id]);
     final groups = [
-      ('×4', 'Muy débil', matchups.superWeak),
-      ('×2', 'Débil', matchups.weak),
-      ('×½', 'Resiste', matchups.resistant),
-      ('×¼', 'Resiste mucho', matchups.superResistant),
-      ('×0', 'Inmune', matchups.immune),
+      ('×4', context.texts.matchupSuperWeak, matchups.superWeak),
+      ('×2', context.texts.matchupWeak, matchups.weak),
+      ('×½', context.texts.matchupResists, matchups.resistant),
+      ('×¼', context.texts.matchupSuperResists, matchups.superResistant),
+      ('×0', context.texts.matchupImmune, matchups.immune),
     ];
 
     return DetailSection(
-      title: 'Debilidades y resistencias',
+      title: context.texts.matchupsTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

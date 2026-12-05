@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/error/failure.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/connectivity/presentation/widgets/connectivity_indicator.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_heart.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
@@ -50,7 +51,7 @@ class PokemonDetailPage extends ConsumerWidget {
           const SizedBox(width: 4),
           if (canShare)
             IconButton(
-              tooltip: 'Compartir tarjeta',
+              tooltip: context.texts.shareCard,
               icon: const Icon(Icons.share_rounded),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -115,22 +116,17 @@ class _DownloadNote extends StatelessWidget {
         children: [
           const LinearProgressIndicator(),
           const SizedBox(height: 8),
-          Text('Descargando el detalle completo…', style: muted),
+          Text(context.texts.detailDownloading, style: muted),
         ],
       );
     }
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            'El detalle completo se descarga cuando hay conexión.',
-            style: muted,
-          ),
-        ),
+        Expanded(child: Text(context.texts.detailOfflineNote, style: muted)),
         TextButton.icon(
           onPressed: onRetry,
           icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Reintentar'),
+          label: Text(context.texts.retry),
         ),
       ],
     );
@@ -217,7 +213,7 @@ class _SavedDataCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Datos guardados',
+      label: context.texts.savedData,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
@@ -229,23 +225,23 @@ class _SavedDataCard extends StatelessWidget {
         child: Column(
           children: [
             _DataRow(
-              label: 'Número nacional',
+              label: context.texts.nationalNumber,
               value: Text('${pokemon.nationalDexNumber}'),
             ),
             Divider(height: 1, color: scheme.outlineVariant),
-            const _DataRow(
-              label: 'Origen de los datos',
-              value: Text('Base local'),
+            _DataRow(
+              label: context.texts.dataSource,
+              value: Text(context.texts.localDatabase),
             ),
             Divider(height: 1, color: scheme.outlineVariant),
             _DataRow(
-              label: 'Disponible sin conexión',
+              label: context.texts.availableOffline,
               value: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.check_rounded, size: 18, color: check),
                   const SizedBox(width: 6),
-                  const Text('Sí'),
+                  Text(context.texts.yes),
                 ],
               ),
             ),

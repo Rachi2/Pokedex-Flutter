@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/pokemon.dart';
 import 'pokemon_art_hero.dart';
@@ -30,11 +31,16 @@ extension PokemonDisplay on Pokemon {
       ? theme.colorScheme.onSurfaceVariant
       : TypeStyle.of(types.first.name).foregroundFor(theme.brightness);
 
-  /// Frase para el lector de pantalla: nombre, número y tipos.
-  String get semanticSummary {
-    final typeNames = types.map((t) => TypeStyle.of(t.name).label).join(' y ');
-    return '$displayName, número $nationalDexNumber'
-        '${typeNames.isEmpty ? '' : ', tipo $typeNames'}';
+  /// Frase para el lector de pantalla: nombre, número y tipos, en el
+  /// idioma de la app.
+  String semanticSummaryOf(BuildContext context) {
+    final texts = context.texts;
+    final typeNames = types
+        .map((t) => TypeStyle.of(t.name).labelOf(context))
+        .join(texts.andSeparator);
+    return typeNames.isEmpty
+        ? texts.pokemonSummary(displayName, nationalDexNumber)
+        : texts.pokemonSummaryTyped(displayName, nationalDexNumber, typeNames);
   }
 }
 
@@ -130,7 +136,7 @@ class PokemonListTile extends StatelessWidget {
                 // para que se pueda tocar aparte.
                 child: Semantics(
                   button: true,
-                  label: pokemon.semanticSummary,
+                  label: pokemon.semanticSummaryOf(context),
                   onTap: onTap,
                   excludeSemantics: true,
                   child: Row(
@@ -148,7 +154,9 @@ class PokemonListTile extends StatelessWidget {
                           child: PokemonImage(
                             url: pokemon.imageUrl,
                             size: _imageSize,
-                            semanticLabel: 'Imagen de ${pokemon.displayName}',
+                            semanticLabel: context.texts.imageOf(
+                              pokemon.displayName,
+                            ),
                           ),
                         ),
                       ),

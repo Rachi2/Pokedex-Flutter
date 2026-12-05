@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:pokedex/core/images/pokemon_image_cache.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 /// Imagen persistente: la de un Pokémon, guardada en la caché de disco para
 /// que se vea también sin conexión.
@@ -72,7 +73,7 @@ class _ImageFallback extends StatelessWidget {
     final showText = size >= 96;
 
     return Semantics(
-      label: 'Imagen no disponible',
+      label: context.texts.imageUnavailable,
       image: true,
       child: SizedBox.square(
         dimension: size,
@@ -98,7 +99,7 @@ class _ImageFallback extends StatelessWidget {
                     // Salto de línea fijo: con texto grande se achica
                     // entero en vez de cortar las palabras por la mitad.
                     Text(
-                      'Imagen\nno disponible',
+                      context.texts.imageUnavailableShort,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: scheme.onSurfaceVariant),

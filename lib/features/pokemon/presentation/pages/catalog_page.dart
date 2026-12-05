@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/core/widgets/fade_on_change.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_heart.dart';
 
@@ -40,8 +41,11 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     // hasta que se decida cómo mostrarlo.
     final body = switch (state) {
       CatalogLoading() => const LoadingView(),
-      CatalogEmpty(:final message) => EmptyView(
-        message: message,
+      CatalogEmpty(:final reason) => EmptyView(
+        message: switch (reason) {
+          CatalogEmptyReason.offline => context.texts.emptyOffline,
+          CatalogEmptyReason.nothing => context.texts.emptyNothing,
+        },
         onRetry: notifier.retry,
       ),
       CatalogError(:final failure) => ErrorView(
@@ -262,7 +266,7 @@ class _CatalogListState extends State<_CatalogList> {
                 ? FloatingActionButton.small(
                     key: const ValueKey('back-to-top'),
                     heroTag: null,
-                    tooltip: 'Volver arriba',
+                    tooltip: context.texts.backToTop,
                     onPressed: _backToTop,
                     child: const Icon(Icons.keyboard_arrow_up_rounded),
                   )
@@ -297,7 +301,7 @@ class _ListFooter extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              failure.message,
+              failure.messageOf(context),
               style: muted,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -307,13 +311,13 @@ class _ListFooter extends StatelessWidget {
           TextButton.icon(
             onPressed: onLoadMore,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Reintentar'),
+            label: Text(context.texts.retry),
           ),
         ],
       );
     } else if (data.isLoadingMore) {
       child = Semantics(
-        label: 'Cargando más Pokémon',
+        label: context.texts.loadingMore,
         child: const SizedBox.square(
           dimension: 24,
           child: CircularProgressIndicator(strokeWidth: 2.5),
@@ -324,13 +328,10 @@ class _ListFooter extends StatelessWidget {
       // hubo scroll (lista corta) o para quien usa lector de pantalla.
       child = TextButton(
         onPressed: onLoadMore,
-        child: const Text('Cargar más'),
+        child: Text(context.texts.loadMore),
       );
     } else {
-      child = Text(
-        'Has visto los ${data.pokemon.length} Pokémon',
-        style: muted,
-      );
+      child = Text(context.texts.seenAll(data.pokemon.length), style: muted);
     }
 
     return Padding(

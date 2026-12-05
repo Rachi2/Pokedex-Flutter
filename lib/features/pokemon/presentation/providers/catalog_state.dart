@@ -43,10 +43,14 @@ final class CatalogNoResults extends CatalogState {
 
 /// Sin datos ni descarga: no hay nada guardado y no se puede descargar ahora.
 final class CatalogEmpty extends CatalogState {
-  const CatalogEmpty(this.message);
+  const CatalogEmpty(this.reason);
 
-  final String message;
+  /// Por que no hay nada; la pantalla elige el texto en su idioma.
+  final CatalogEmptyReason reason;
 }
+
+/// Motivo del catalogo vacio: sin conexion, o la descarga no trajo nada.
+enum CatalogEmptyReason { offline, nothing }
 
 /// Fracaso: no hay datos guardados y la descarga fallo.
 final class CatalogError extends CatalogState {

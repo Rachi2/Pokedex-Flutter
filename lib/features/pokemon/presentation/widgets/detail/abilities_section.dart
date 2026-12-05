@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 
 import 'detail_labels.dart';
@@ -16,10 +17,13 @@ class AbilitiesSection extends StatelessWidget {
     final abilities = detail.abilities;
 
     return DetailSection(
-      title: 'Habilidades',
+      title: context.texts.abilitiesTitle,
       child: abilities.isEmpty
-          ? const DetailEmptyNote('Sin habilidades registradas.')
+          ? DetailEmptyNote(context.texts.abilitiesEmpty)
+          // stretch: cada habilidad ocupa todo el ancho y empieza en el
+          // borde izquierdo, sea corto o largo su efecto.
           : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < abilities.length; i++) ...[
                   if (i > 0) const Divider(height: 20),
@@ -41,7 +45,8 @@ class _AbilityTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final effect = DetailLabels.abilityEffect(ability);
+    final labels = DetailLabels.of(context);
+    final effect = labels.abilityEffect(ability);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +57,7 @@ class _AbilityTile extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              DetailLabels.ability(ability),
+              labels.ability(ability),
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -65,7 +70,7 @@ class _AbilityTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'Oculta',
+                  context.texts.abilityHidden,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: scheme.onTertiaryContainer,
                     fontWeight: FontWeight.w600,
@@ -76,7 +81,7 @@ class _AbilityTile extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          effect ?? 'Sin descripción disponible.',
+          effect ?? context.texts.abilityNoEffect,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           ),

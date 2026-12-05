@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pokedex/app/theme.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 
 import 'detail/detail_labels.dart';
@@ -40,7 +41,7 @@ class PokemonShareCard extends StatelessWidget {
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: _summary,
+      label: _summaryOf(context),
       child: MediaQuery.withNoTextScaling(
         child: Theme(
           data: AppTheme.light,
@@ -101,7 +102,7 @@ class PokemonShareCard extends StatelessWidget {
                       _Facts(detail: detail, ink: frame),
                       const SizedBox(height: 8),
                       Text(
-                        'Pokédex · datos de PokeAPI',
+                        context.texts.cardFooter,
                         textAlign: TextAlign.center,
                         style: textTheme.labelSmall?.copyWith(
                           color: frame.withValues(alpha: 0.6),
@@ -120,12 +121,17 @@ class PokemonShareCard extends StatelessWidget {
   }
 
   /// Lo que lee el lector de pantalla en vez de recorrer cada texto.
-  String get _summary {
+  String _summaryOf(BuildContext context) {
     final pokemon = detail.pokemon;
-    final types = pokemon.types.map((t) => TypeStyle.of(t.name).label);
-    return 'Tarjeta de ${pokemon.displayName}, número '
-        '${pokemon.nationalDexNumber}, tipo ${types.join(' y ')}, '
-        'total de estadísticas ${detail.totalBaseStats}';
+    final types = pokemon.types.map(
+      (t) => TypeStyle.of(t.name).labelOf(context),
+    );
+    return context.texts.cardSemantics(
+      pokemon.displayName,
+      pokemon.nationalDexNumber,
+      types.join(context.texts.andSeparator),
+      detail.totalBaseStats,
+    );
   }
 }
 
@@ -203,7 +209,7 @@ class _ArtWindow extends StatelessWidget {
             child: PokemonImage(
               url: pokemon.imageUrl,
               size: side,
-              semanticLabel: 'Imagen de ${pokemon.displayName}',
+              semanticLabel: context.texts.imageOf(pokemon.displayName),
             ),
           );
         },
@@ -243,7 +249,10 @@ class _StatBars extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 66,
-                  child: Text(DetailLabels.statShort(stat.name), style: label),
+                  child: Text(
+                    DetailLabels.of(context).statShort(stat.name),
+                    style: label,
+                  ),
                 ),
                 SizedBox(
                   width: 30,
@@ -264,7 +273,10 @@ class _StatBars extends StatelessWidget {
           height: 17,
           child: Row(
             children: [
-              SizedBox(width: 66, child: Text('Total', style: label)),
+              SizedBox(
+                width: 66,
+                child: Text(context.texts.cardTotal, style: label),
+              ),
               SizedBox(
                 width: 30,
                 child: Text(
@@ -317,20 +329,19 @@ class _Facts extends StatelessWidget {
   final PokemonDetail detail;
   final Color ink;
 
-  /// 1.7 -> "1,7"; sin dato, una raya.
-  static String _decimal(double? value, String unit) => value == null
-      ? '—'
-      : '${value.toStringAsFixed(1).replaceAll('.', ',')} $unit';
+  /// 1.7 -> "1,7" (o "1.7" en ingles); sin dato, una raya.
+  static String _decimal(BuildContext context, double? value, String unit) =>
+      value == null ? '—' : '${context.decimal(value)} $unit';
 
   /// La primera habilidad que no es oculta (si todas lo son, la primera).
-  String get _mainAbility {
+  String _mainAbilityOf(BuildContext context) {
     if (detail.abilities.isEmpty) return '—';
     final sorted = [...detail.abilities]
       ..sort((a, b) {
         if (a.isHidden != b.isHidden) return a.isHidden ? 1 : -1;
         return a.slot - b.slot;
       });
-    return DetailLabels.ability(sorted.first);
+    return DetailLabels.of(context).ability(sorted.first);
   }
 
   @override
@@ -339,21 +350,25 @@ class _Facts extends StatelessWidget {
       children: [
         Expanded(
           child: _Fact(
-            label: 'Altura',
-            value: _decimal(detail.heightMeters, 'm'),
+            label: context.texts.infoHeight,
+            value: _decimal(context, detail.heightMeters, 'm'),
             ink: ink,
           ),
         ),
         Expanded(
           child: _Fact(
-            label: 'Peso',
-            value: _decimal(detail.weightKilograms, 'kg'),
+            label: context.texts.infoWeight,
+            value: _decimal(context, detail.weightKilograms, 'kg'),
             ink: ink,
           ),
         ),
         Expanded(
           flex: 2,
-          child: _Fact(label: 'Habilidad', value: _mainAbility, ink: ink),
+          child: _Fact(
+            label: context.texts.cardAbility,
+            value: _mainAbilityOf(context),
+            ink: ink,
+          ),
         ),
       ],
     );

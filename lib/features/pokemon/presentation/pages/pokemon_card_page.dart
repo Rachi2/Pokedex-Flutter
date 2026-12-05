@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -78,9 +79,8 @@ class _PokemonCardPageState extends ConsumerState<PokemonCardPage> {
     } catch (error) {
       debugPrint('[Card] No se pudo compartir: $error');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo compartir la tarjeta')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.texts.cardShareError)));
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -95,7 +95,11 @@ class _PokemonCardPageState extends ConsumerState<PokemonCardPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(name == null ? 'Tarjeta' : 'Tarjeta de $name'),
+        title: Text(
+          name == null
+              ? context.texts.cardTitle
+              : context.texts.cardTitleOf(name),
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -133,7 +137,11 @@ class _PokemonCardPageState extends ConsumerState<PokemonCardPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.share_rounded),
-                  label: Text(_sharing ? 'Preparando…' : 'Compartir imagen'),
+                  label: Text(
+                    _sharing
+                        ? context.texts.cardPreparing
+                        : context.texts.cardShare,
+                  ),
                 ),
               ),
             ),

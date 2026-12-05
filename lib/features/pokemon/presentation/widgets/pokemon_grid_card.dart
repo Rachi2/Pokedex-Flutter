@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/pokemon.dart';
 import 'pokemon_art_hero.dart';
@@ -66,7 +67,7 @@ class PokemonGridCard extends StatelessWidget {
           children: [
             Semantics(
               button: true,
-              label: pokemon.semanticSummary,
+              label: pokemon.semanticSummaryOf(context),
               onTap: onTap,
               excludeSemantics: true,
               child: Column(
@@ -115,8 +116,9 @@ class PokemonGridCard extends StatelessWidget {
                                 child: PokemonImage(
                                   url: pokemon.imageUrl,
                                   size: 96,
-                                  semanticLabel:
-                                      'Imagen de ${pokemon.displayName}',
+                                  semanticLabel: context.texts.imageOf(
+                                    pokemon.displayName,
+                                  ),
                                 ),
                               ),
                             ),

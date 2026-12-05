@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/catalog_filter.dart';
 import 'catalog_filter_sheet.dart';
@@ -6,13 +7,13 @@ import 'catalog_filter_sheet.dart';
 /// Forma de mostrar el catalogo: filas o fichas en dos columnas.
 enum CatalogLayout { list, grid }
 
-/// Nombre en pantalla de cada orden.
+/// Nombre en pantalla de cada orden, en el idioma de la app.
 extension CatalogSortLabel on CatalogSort {
-  String get label => switch (this) {
-    CatalogSort.number => 'Número',
-    CatalogSort.name => 'Nombre',
-    CatalogSort.type => 'Tipo',
-    CatalogSort.baseStatTotal => 'Total base',
+  String labelOf(BuildContext context) => switch (this) {
+    CatalogSort.number => context.texts.sortNumber,
+    CatalogSort.name => context.texts.sortName,
+    CatalogSort.type => context.texts.sortType,
+    CatalogSort.baseStatTotal => context.texts.sortBaseStatTotal,
   };
 }
 
@@ -116,7 +117,7 @@ class _CatalogToolbarState extends State<CatalogToolbar> {
             onChanged: (text) => widget.onFilterChanged(_copy(query: text)),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Buscar por nombre',
+              hintText: context.texts.searchHint,
               prefixIcon: const Icon(Icons.search_rounded),
               // El boton de borrar aparece solo si hay texto.
               suffixIcon: ValueListenableBuilder(
@@ -124,7 +125,7 @@ class _CatalogToolbarState extends State<CatalogToolbar> {
                 builder: (context, value, _) => value.text.isEmpty
                     ? const SizedBox.shrink()
                     : IconButton(
-                        tooltip: 'Borrar búsqueda',
+                        tooltip: context.texts.searchClear,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           _searchController.clear();
@@ -150,7 +151,7 @@ class _CatalogToolbarState extends State<CatalogToolbar> {
                 child: OutlinedButton.icon(
                   onPressed: _openFilters,
                   icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: const Text('Filtros'),
+                  label: Text(context.texts.filtersButton),
                 ),
               ),
               const SizedBox(width: 8),
@@ -161,13 +162,13 @@ class _CatalogToolbarState extends State<CatalogToolbar> {
               // Un solo boton que alterna: muestra la vista a la que cambia.
               if (widget.layout == CatalogLayout.grid)
                 IconButton(
-                  tooltip: 'Ver en lista',
+                  tooltip: context.texts.viewList,
                   icon: const Icon(Icons.view_list_rounded),
                   onPressed: () => widget.onLayoutChanged(CatalogLayout.list),
                 )
               else
                 IconButton(
-                  tooltip: 'Ver en cuadrícula',
+                  tooltip: context.texts.viewGrid,
                   icon: const Icon(Icons.grid_view_rounded),
                   onPressed: () => widget.onLayoutChanged(CatalogLayout.grid),
                 ),
@@ -180,17 +181,21 @@ class _CatalogToolbarState extends State<CatalogToolbar> {
               children: [
                 if (typeId != null)
                   InputChip(
-                    label: Text(catalogTypeLabel(typeId) ?? 'Tipo $typeId'),
+                    label: Text(
+                      catalogTypeLabel(context, typeId) ??
+                          context.texts.typeFallback(typeId),
+                    ),
                     onDeleted: () =>
                         widget.onFilterChanged(_copy(typeId: () => null)),
-                    deleteButtonTooltipMessage: 'Quitar filtro de tipo',
+                    deleteButtonTooltipMessage: context.texts.removeTypeFilter,
                   ),
                 if (generationId != null)
                   InputChip(
-                    label: Text(catalogGenerationLabel(generationId)),
+                    label: Text(catalogGenerationLabel(context, generationId)),
                     onDeleted: () =>
                         widget.onFilterChanged(_copy(generationId: () => null)),
-                    deleteButtonTooltipMessage: 'Quitar filtro de generación',
+                    deleteButtonTooltipMessage:
+                        context.texts.removeGenerationFilter,
                   ),
               ],
             ),
@@ -227,7 +232,9 @@ class _SortMenu extends StatelessWidget {
     final arrow = filter.descending
         ? Icons.arrow_downward_rounded
         : Icons.arrow_upward_rounded;
-    final direction = filter.descending ? 'descendente' : 'ascendente';
+    final direction = filter.descending
+        ? context.texts.sortDescending
+        : context.texts.sortAscending;
 
     return MenuAnchor(
       menuChildren: [
@@ -237,11 +244,14 @@ class _SortMenu extends StatelessWidget {
                 ? Icon(arrow, size: 18)
                 : const SizedBox(width: 18),
             onPressed: () => onChanged(sort),
-            child: Text(sort.label),
+            child: Text(sort.labelOf(context)),
           ),
       ],
       builder: (context, controller, _) => Semantics(
-        label: 'Ordenar por ${filter.sort.label}, $direction',
+        label: context.texts.sortSemantics(
+          filter.sort.labelOf(context),
+          direction,
+        ),
         excludeSemantics: true,
         button: true,
         // Row propia en vez de TextButton.icon, para que el texto se
@@ -256,7 +266,7 @@ class _SortMenu extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  filter.sort.label,
+                  filter.sort.labelOf(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -295,8 +305,7 @@ class _PartialCatalogNote extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              '$saved de $total guardados: la búsqueda y los filtros solo '
-              'ven los guardados.',
+              context.texts.savedPartial(saved, total),
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ),
@@ -329,20 +338,20 @@ class NoResultsView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Ningún Pokémon coincide',
+              context.texts.noResultsTitle,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
             Text(
-              'Prueba con otro nombre o quita algún filtro.',
+              context.texts.noResultsBody,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: onClear,
-              child: const Text('Quitar filtros'),
+              child: Text(context.texts.clearFilters),
             ),
           ],
         ),

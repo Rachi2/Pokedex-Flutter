@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 
 import 'detail_labels.dart';
 import 'detail_section.dart';
 
-/// Ficha de datos: altura, peso, generacion, grupos huevo y formas.
+/// Ficha de datos: altura, peso, generacion y grupos huevo. Las formas se
+/// ven en la tarjeta de evoluciones.
 class InfoSection extends StatelessWidget {
-  const InfoSection({super.key, required this.detail, this.onOpenForm});
+  const InfoSection({super.key, required this.detail});
 
   final PokemonDetail detail;
-
-  /// Al tocar una forma distinta de la actual. null = no se puede tocar.
-  final ValueChanged<int>? onOpenForm;
 
   @override
   Widget build(BuildContext context) {
@@ -19,24 +18,25 @@ class InfoSection extends StatelessWidget {
     final height = detail.heightMeters;
     final weight = detail.weightKilograms;
     final generation = detail.generationId;
-    final eggGroups = detail.eggGroups.map(DetailLabels.eggGroup).join(', ');
-    // La forma normal lleva el nombre de la especie ("charizard").
-    final species =
-        detail.forms.where((form) => form.isDefault).firstOrNull?.name ??
-        detail.pokemon.name;
+    final texts = context.texts;
+    final labels = DetailLabels.of(context);
+    final eggGroups = detail.eggGroups.map(labels.eggGroup).join(', ');
 
     final rows = [
-      ('Altura', height == null ? '—' : '${_decimal(height)} m'),
-      ('Peso', weight == null ? '—' : '${_decimal(weight)} kg'),
+      (texts.infoHeight, height == null ? '—' : '${context.decimal(height)} m'),
       (
-        'Generación',
+        texts.infoWeight,
+        weight == null ? '—' : '${context.decimal(weight)} kg',
+      ),
+      (
+        texts.filterGeneration,
         generation == null ? '—' : DetailLabels.generation(generation),
       ),
-      ('Grupos huevo', eggGroups.isEmpty ? '—' : eggGroups),
+      (texts.infoEggGroups, eggGroups.isEmpty ? '—' : eggGroups),
     ];
 
     return DetailSection(
-      title: 'Datos',
+      title: texts.infoTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,39 +44,10 @@ class InfoSection extends StatelessWidget {
             if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
             _InfoRow(label: rows[i].$1, value: rows[i].$2),
           ],
-          if (detail.forms.length > 1) ...[
-            Divider(height: 1, color: scheme.outlineVariant),
-            const SizedBox(height: 12),
-            Text(
-              'Formas',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final form in detail.forms)
-                  ChoiceChip(
-                    label: Text(DetailLabels.form(form, species)),
-                    selected: form.id == detail.pokemon.id,
-                    onSelected:
-                        onOpenForm == null || form.id == detail.pokemon.id
-                        ? null
-                        : (_) => onOpenForm!(form.id),
-                  ),
-              ],
-            ),
-          ],
         ],
       ),
     );
   }
-
-  /// "1.7" -> "1,7": coma decimal como se escribe en espanol.
-  static String _decimal(double value) =>
-      value.toStringAsFixed(1).replaceAll('.', ',');
 }
 
 /// Renglon de dato: etiqueta a la izquierda y valor a la derecha.

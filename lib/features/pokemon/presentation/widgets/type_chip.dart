@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/pokemon_type.dart';
 
-/// Estilo de tipo: colores y nombre en español. PokeAPI manda el nombre en
-/// inglés ("grass"); la traducción es solo de presentación.
+/// Estilo de tipo: colores y nombre en español e inglés. PokeAPI manda la
+/// clave en inglés ("grass"); la traducción es solo de presentación.
 class TypeStyle {
-  const TypeStyle(this.label, this._lightBackground, this._lightForeground);
+  const TypeStyle(
+    this.labelEs,
+    this.labelEn,
+    this._lightBackground,
+    this._lightForeground,
+  );
 
-  final String label;
+  final String labelEs;
+  final String labelEn;
+
+  /// Nombre del tipo en el idioma de la app.
+  String labelOf(BuildContext context) => context.isEnglish ? labelEn : labelEs;
 
   // Par del tema claro: fondo suave + texto oscuro del mismo tono.
   final Color _lightBackground;
@@ -17,7 +27,12 @@ class TypeStyle {
   /// desconocido se muestra con colores neutros y el nombre tal cual.
   static TypeStyle of(String apiName) =>
       _styles[apiName] ??
-      TypeStyle(apiName, const Color(0xFFECE4E3), const Color(0xFF3A3030));
+      TypeStyle(
+        apiName,
+        apiName,
+        const Color(0xFFECE4E3),
+        const Color(0xFF3A3030),
+      );
 
   /// Fondo del chip o del cuadro de la imagen según el tema.
   /// En oscuro se usa el tono del tipo apagado, para no encandilar.
@@ -35,24 +50,74 @@ class TypeStyle {
 
   /// Tabla de traduccion: nombre de PokeAPI -> etiqueta y colores.
   static const _styles = {
-    'normal': TypeStyle('Normal', Color(0xFFEDE7DD), Color(0xFF4A4535)),
-    'fire': TypeStyle('Fuego', Color(0xFFFFE1CF), Color(0xFF8A3608)),
-    'water': TypeStyle('Agua', Color(0xFFD7E6FF), Color(0xFF1D4C96)),
-    'grass': TypeStyle('Planta', Color(0xFFDDF0D2), Color(0xFF2B5A1B)),
-    'electric': TypeStyle('Eléctrico', Color(0xFFFFF1BF), Color(0xFF6B5300)),
-    'ice': TypeStyle('Hielo', Color(0xFFD6F2F2), Color(0xFF145656)),
-    'fighting': TypeStyle('Lucha', Color(0xFFF7D9D5), Color(0xFF7D231B)),
-    'poison': TypeStyle('Veneno', Color(0xFFF0DDF3), Color(0xFF682A78)),
-    'ground': TypeStyle('Tierra', Color(0xFFF3E6CC), Color(0xFF6B4A12)),
-    'flying': TypeStyle('Volador', Color(0xFFE5E3FA), Color(0xFF463C96)),
-    'psychic': TypeStyle('Psíquico', Color(0xFFFDDCE8), Color(0xFF8A1F4B)),
-    'bug': TypeStyle('Bicho', Color(0xFFE8F0C8), Color(0xFF4B5A10)),
-    'rock': TypeStyle('Roca', Color(0xFFEDE5CF), Color(0xFF5E5022)),
-    'ghost': TypeStyle('Fantasma', Color(0xFFE4DDF0), Color(0xFF45336B)),
-    'dragon': TypeStyle('Dragón', Color(0xFFDDD9FB), Color(0xFF3A23A0)),
-    'dark': TypeStyle('Siniestro', Color(0xFFE6DFDA), Color(0xFF3E3229)),
-    'steel': TypeStyle('Acero', Color(0xFFE1E6EC), Color(0xFF3B4756)),
-    'fairy': TypeStyle('Hada', Color(0xFFFBDDF1), Color(0xFF85246A)),
+    'normal': TypeStyle(
+      'Normal',
+      'Normal',
+      Color(0xFFEDE7DD),
+      Color(0xFF4A4535),
+    ),
+    'fire': TypeStyle('Fuego', 'Fire', Color(0xFFFFE1CF), Color(0xFF8A3608)),
+    'water': TypeStyle('Agua', 'Water', Color(0xFFD7E6FF), Color(0xFF1D4C96)),
+    'grass': TypeStyle('Planta', 'Grass', Color(0xFFDDF0D2), Color(0xFF2B5A1B)),
+    'electric': TypeStyle(
+      'Eléctrico',
+      'Electric',
+      Color(0xFFFFF1BF),
+      Color(0xFF6B5300),
+    ),
+    'ice': TypeStyle('Hielo', 'Ice', Color(0xFFD6F2F2), Color(0xFF145656)),
+    'fighting': TypeStyle(
+      'Lucha',
+      'Fighting',
+      Color(0xFFF7D9D5),
+      Color(0xFF7D231B),
+    ),
+    'poison': TypeStyle(
+      'Veneno',
+      'Poison',
+      Color(0xFFF0DDF3),
+      Color(0xFF682A78),
+    ),
+    'ground': TypeStyle(
+      'Tierra',
+      'Ground',
+      Color(0xFFF3E6CC),
+      Color(0xFF6B4A12),
+    ),
+    'flying': TypeStyle(
+      'Volador',
+      'Flying',
+      Color(0xFFE5E3FA),
+      Color(0xFF463C96),
+    ),
+    'psychic': TypeStyle(
+      'Psíquico',
+      'Psychic',
+      Color(0xFFFDDCE8),
+      Color(0xFF8A1F4B),
+    ),
+    'bug': TypeStyle('Bicho', 'Bug', Color(0xFFE8F0C8), Color(0xFF4B5A10)),
+    'rock': TypeStyle('Roca', 'Rock', Color(0xFFEDE5CF), Color(0xFF5E5022)),
+    'ghost': TypeStyle(
+      'Fantasma',
+      'Ghost',
+      Color(0xFFE4DDF0),
+      Color(0xFF45336B),
+    ),
+    'dragon': TypeStyle(
+      'Dragón',
+      'Dragon',
+      Color(0xFFDDD9FB),
+      Color(0xFF3A23A0),
+    ),
+    'dark': TypeStyle(
+      'Siniestro',
+      'Dark',
+      Color(0xFFE6DFDA),
+      Color(0xFF3E3229),
+    ),
+    'steel': TypeStyle('Acero', 'Steel', Color(0xFFE1E6EC), Color(0xFF3B4756)),
+    'fairy': TypeStyle('Hada', 'Fairy', Color(0xFFFBDDF1), Color(0xFF85246A)),
   };
 }
 
@@ -83,7 +148,7 @@ class TypeChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(large ? 10 : 8),
       ),
       child: Text(
-        style.label,
+        style.labelOf(context),
         style: textStyle?.copyWith(
           color: style.foregroundFor(theme.brightness),
           fontWeight: FontWeight.w600,

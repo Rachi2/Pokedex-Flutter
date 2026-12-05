@@ -96,9 +96,7 @@ CatalogState buildCatalogState({
 
   // No hay datos y no hay red: no hay nada que descargar.
   if (service == ServiceStatus.offline) {
-    return const CatalogEmpty(
-      'Sin conexión. Conéctate a Internet para descargar el catálogo.',
-    );
+    return const CatalogEmpty(CatalogEmptyReason.offline);
   }
 
   // No hay datos y la descarga fallo.
@@ -113,7 +111,7 @@ CatalogState buildCatalogState({
 
   // La descarga termino bien pero no trajo nada.
   if (sync?.state == SyncState.success) {
-    return const CatalogEmpty('No hay Pokémon para mostrar.');
+    return const CatalogEmpty(CatalogEmptyReason.nothing);
   }
 
   // No hay datos y la API no responde: no se va a descargar nada solo.

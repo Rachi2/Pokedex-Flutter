@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../../../core/error/failure.dart';
 import 'pokemon_list_tile.dart';
@@ -50,7 +51,7 @@ class _LoadingViewState extends State<LoadingView>
     );
 
     return Semantics(
-      label: 'Cargando catálogo',
+      label: context.texts.catalogLoading,
       liveRegion: true,
       child: ExcludeSemantics(
         child: Column(
@@ -60,11 +61,17 @@ class _LoadingViewState extends State<LoadingView>
               child: Row(
                 children: [
                   Text(
-                    'Catálogo',
+                    context.texts.navCatalog,
                     style: muted?.copyWith(fontWeight: FontWeight.w500),
                   ),
                   const Spacer(),
-                  Text('Descargando la primera página…', style: muted),
+                  Flexible(
+                    child: Text(
+                      context.texts.catalogDownloadingFirst,
+                      style: muted,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -142,17 +149,13 @@ class _SkeletonTile extends StatelessWidget {
 /// Vista vacia: no hay nada guardado todavía, p. ej. primera ejecución sin
 /// conexión.
 class EmptyView extends StatelessWidget {
-  const EmptyView({
-    super.key,
-    this.title = 'Aún no hay Pokémon guardados',
-    this.message =
-        'Conéctate a Internet para descargar el catálogo. '
-        'Después podrás verlo sin conexión.',
-    this.onRetry,
-  });
+  const EmptyView({super.key, this.title, this.message, this.onRetry});
 
-  final String title;
-  final String message;
+  /// Si es null, «Aún no hay Pokémon guardados» en el idioma de la app.
+  final String? title;
+
+  /// Si es null, la invitación a conectarse para descargar el catálogo.
+  final String? message;
 
   /// Si es null no se muestra el botón.
   final VoidCallback? onRetry;
@@ -161,8 +164,8 @@ class EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return _MessageView(
       icon: Icons.catching_pokemon,
-      title: title,
-      message: message,
+      title: title ?? context.texts.emptyTitle,
+      message: message ?? context.texts.emptyBody,
       onRetry: onRetry,
     );
   }
@@ -179,17 +182,24 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Como Failure es sealed, el switch obliga a cubrir todos los tipos.
+    final texts = context.texts;
     final (icon, title) = switch (failure) {
-      NetworkFailure() => (Icons.wifi_off_rounded, 'Sin conexión'),
-      TimeoutFailure() => (Icons.hourglass_empty_rounded, 'Tiempo agotado'),
-      ServerFailure() => (Icons.cloud_off_rounded, 'Servicio no disponible'),
-      UnknownFailure() => (Icons.error_outline_rounded, 'Algo salió mal'),
+      NetworkFailure() => (Icons.wifi_off_rounded, texts.failureNetworkTitle),
+      TimeoutFailure() => (
+        Icons.hourglass_empty_rounded,
+        texts.failureTimeoutTitle,
+      ),
+      ServerFailure() => (Icons.cloud_off_rounded, texts.failureServerTitle),
+      UnknownFailure() => (
+        Icons.error_outline_rounded,
+        texts.failureUnknownTitle,
+      ),
     };
 
     return _MessageView(
       icon: icon,
       title: title,
-      message: failure.message,
+      message: failure.messageOf(context),
       onRetry: onRetry,
     );
   }
@@ -253,12 +263,28 @@ class _MessageView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Reintentar'),
+                label: Text(context.texts.retry),
               ),
             ],
           ],
         ),
       ),
     );
+  }
+}
+
+/// Traductor de fallas: el mensaje de un [Failure] en el idioma de la app.
+/// El mensaje que trae la falla (en español) queda para la consola.
+extension FailureText on Failure {
+  String messageOf(BuildContext context) {
+    final texts = context.texts;
+    return switch (this) {
+      NetworkFailure() => texts.failureNetwork,
+      TimeoutFailure() => texts.failureTimeout,
+      RateLimitFailure() => texts.failureRateLimit,
+      PartialResponseFailure() => texts.failurePartial,
+      ServerFailure() => texts.failureServer,
+      UnknownFailure() => texts.failureUnknown,
+    };
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 
 import '../../domain/entities/pokemon.dart';
 import 'pokemon_art_hero.dart';
@@ -46,15 +47,15 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
     final pages = [
       if (artworkUrl != null)
         _ArtPage(
-          label: 'Artwork',
-          semanticLabel: 'Imagen oficial de $name',
+          label: context.texts.artArtwork,
+          semanticLabel: context.texts.artOfficialOf(name),
           url: artworkUrl,
           pixelated: false,
         ),
       if (spriteUrl != null)
         _ArtPage(
-          label: 'Píxel',
-          semanticLabel: 'Arte en píxeles de $name',
+          label: context.texts.artPixel,
+          semanticLabel: context.texts.artPixelOf(name),
           url: spriteUrl,
           pixelated: true,
         ),
@@ -73,7 +74,7 @@ class _PokemonArtCarouselState extends State<PokemonArtCarousel> {
                 pages.isEmpty
                     ? _ArtPage(
                         label: '',
-                        semanticLabel: 'Imagen de $name',
+                        semanticLabel: context.texts.imageOf(name),
                         url: null,
                         pixelated: false,
                       )
@@ -157,8 +158,8 @@ class _PageOverlay extends StatelessWidget {
     final animate = !MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
-      label: 'Imagen ${page + 1} de $pageCount: $label',
-      hint: 'Desliza para cambiar de imagen',
+      label: context.texts.artPage(page + 1, pageCount, label),
+      hint: context.texts.artSwipeHint,
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),

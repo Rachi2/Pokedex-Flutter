@@ -227,13 +227,7 @@ class PokemonDetailLocalDataSource {
         .map((row) => row.readTable(_db.eggGroupsTable))
         .toList();
 
-    // Ordenadas por id para que la forma normal salga primero.
     final dexNumber = main.pokemon.dexNumber;
-    final forms =
-        await (_db.select(_db.pokemonTable)
-              ..where((t) => t.dexNumber.equals(dexNumber))
-              ..orderBy([(t) => OrderingTerm.asc(t.id)]))
-            .get();
 
     // Se busca por dexNumber (el id de la especie) para que una mega o una
     // gigamax tambien encuentre su cadena.
@@ -256,6 +250,17 @@ class PokemonDetailLocalDataSource {
         )..where((t) => t.speciesId.isIn(speciesIds))).get();
       }
     }
+
+    // Formas de toda la cadena (o solo de la especie si no tiene), por id
+    // para que la forma normal salga primero.
+    final formSpecies = chainSpecies.isEmpty
+        ? [dexNumber]
+        : chainSpecies.map((s) => s.speciesId).toList();
+    final forms =
+        await (_db.select(_db.pokemonTable)
+              ..where((t) => t.dexNumber.isIn(formSpecies))
+              ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+            .get();
 
     return PokemonDetailRows(
       main: main,

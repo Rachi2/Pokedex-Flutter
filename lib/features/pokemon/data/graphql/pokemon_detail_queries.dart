@@ -139,6 +139,11 @@ query PokemonDetail($id: Int!, $versionGroup: Int!) {
           id
           name
           evolves_from_species_id
+          pokemons(order_by: {id: asc}) {
+            id
+            name
+            is_default
+          }
           pokemonevolutions {
             id
             min_level

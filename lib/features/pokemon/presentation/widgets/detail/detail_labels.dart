@@ -1,10 +1,25 @@
+import 'package:flutter/widgets.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
+import 'package:pokedex/l10n/app_localizations.dart';
 
-/// Rotulacion del detalle: traduce al espanol los nombres que PokeAPI manda
-/// en ingles ("special-attack", "use-item"...). Es solo de presentacion; si
-/// llega un nombre desconocido se muestra embellecido tal cual.
-abstract final class DetailLabels {
+/// Rotulacion del detalle: traduce los nombres que PokeAPI manda como
+/// claves en ingles ("special-attack", "use-item"...) al idioma de la app.
+/// Es solo de presentacion; si llega un nombre desconocido se muestra
+/// embellecido tal cual.
+///
+/// Las tablas traen el espanol y el ingles juntos porque son datos (una
+/// clave de PokeAPI y sus dos nombres); las frases de la interfaz estan en
+/// los archivos .arb.
+class DetailLabels {
+  DetailLabels.of(BuildContext context)
+    : _texts = context.texts,
+      _english = context.isEnglish;
+
+  final AppLocalizations _texts;
+  final bool _english;
+
   /// Nombre de PokeAPI en minusculas y con guiones -> "Special Attack".
   static String pretty(String apiName) => apiName
       .split('-')
@@ -12,26 +27,35 @@ abstract final class DetailLabels {
       .map((part) => part[0].toUpperCase() + part.substring(1))
       .join(' ');
 
-  static String stat(String apiName) => _stats[apiName] ?? pretty(apiName);
+  /// El nombre del par en el idioma de la app.
+  String? _pick((String, String)? pair) =>
+      pair == null ? null : (_english ? pair.$2 : pair.$1);
+
+  String stat(String apiName) => _pick(_stats[apiName]) ?? pretty(apiName);
 
   /// Version corta para la columna de la barra.
-  static String statShort(String apiName) =>
-      _statsShort[apiName] ?? stat(apiName);
+  String statShort(String apiName) =>
+      _pick(_statsShort[apiName]) ?? stat(apiName);
 
-  static String eggGroup(String apiName) =>
-      _eggGroups[apiName] ?? pretty(apiName);
+  String eggGroup(String apiName) =>
+      _pick(_eggGroups[apiName]) ?? pretty(apiName);
 
-  static String damageClass(String? apiName) =>
-      _damageClasses[apiName] ?? (apiName == null ? '' : pretty(apiName));
+  String damageClass(String? apiName) =>
+      _pick(_damageClasses[apiName]) ??
+      (apiName == null ? '' : pretty(apiName));
 
-  static String item(String apiName) => _items[apiName] ?? pretty(apiName);
+  /// Objeto: en espanol, de la tabla; en ingles, el nombre de PokeAPI ya
+  /// sirve embellecido salvo un par de excepciones.
+  String item(String apiName) => _english
+      ? (_itemsEn[apiName] ?? pretty(apiName))
+      : (_items[apiName] ?? pretty(apiName));
 
-  static String method(MoveLearnMethod method) => switch (method) {
-    MoveLearnMethod.levelUp => 'Nivel',
-    MoveLearnMethod.machine => 'MT',
-    MoveLearnMethod.tutor => 'Tutor',
-    MoveLearnMethod.egg => 'Huevo',
-    MoveLearnMethod.other => 'Otros',
+  String method(MoveLearnMethod method) => switch (method) {
+    MoveLearnMethod.levelUp => _texts.methodLevel,
+    MoveLearnMethod.machine => _texts.methodMachine,
+    MoveLearnMethod.tutor => _texts.methodTutor,
+    MoveLearnMethod.egg => _texts.methodEgg,
+    MoveLearnMethod.other => _texts.methodOther,
   };
 
   /// Generacion en numeros romanos, como en los juegos (I a IX).
@@ -40,18 +64,24 @@ abstract final class DetailLabels {
     return id >= 1 && id <= roman.length ? roman[id - 1] : '$id';
   }
 
-  /// Nombre de una habilidad: espanol, ingles o el de PokeAPI embellecido.
-  static String ability(PokemonAbility ability) =>
-      ability.nameEs ?? ability.nameEn ?? pretty(ability.name);
+  /// Nombre de una habilidad en el idioma de la app. En ingles, si falta,
+  /// sirve el de PokeAPI embellecido (ya esta en ingles); en espanol se
+  /// prueba antes el ingles.
+  String ability(PokemonAbility ability) => _english
+      ? ability.nameEn ?? pretty(ability.name)
+      : ability.nameEs ?? ability.nameEn ?? pretty(ability.name);
 
   /// Nombre de un movimiento con la misma preferencia de idioma.
-  static String move(PokemonMove move) =>
-      move.nameEs ?? move.nameEn ?? pretty(move.name);
+  String move(PokemonMove move) => _english
+      ? move.nameEn ?? pretty(move.name)
+      : move.nameEs ?? move.nameEn ?? pretty(move.name);
 
-  /// Efecto en espanol (o ingles) recortado a 160 caracteres sin partir
-  /// palabras.
-  static String? abilityEffect(PokemonAbility ability) {
-    final text = ability.effectEs ?? ability.effectEn;
+  /// Efecto en el idioma de la app (o el otro) recortado a 160 caracteres
+  /// sin partir palabras.
+  String? abilityEffect(PokemonAbility ability) {
+    final text = _english
+        ? ability.effectEn ?? ability.effectEs
+        : ability.effectEs ?? ability.effectEn;
     if (text == null || text.length <= 160) return text;
     final cut = text.substring(0, 159);
     final lastSpace = cut.lastIndexOf(' ');
@@ -60,88 +90,95 @@ abstract final class DetailLabels {
 
   /// Requisito para evolucionar en una frase corta: "Nivel 16",
   /// "Piedra Agua", "Amistad · de dia"...
-  static String evolutionMethod(EvolutionMethod method) {
+  String evolutionMethod(EvolutionMethod method) {
     final parts = <String>[];
     switch (method.trigger) {
       case 'level-up':
-        if (method.minLevel != null) parts.add('Nivel ${method.minLevel}');
+        if (method.minLevel != null) {
+          parts.add(_texts.evoLevel(method.minLevel!));
+        }
       case 'use-item':
         if (method.item != null) parts.add(item(method.item!));
       case 'trade':
-        parts.add('Intercambio');
+        parts.add(_texts.evoTrade);
       default:
-        parts.add(_triggers[method.trigger] ?? pretty(method.trigger));
+        parts.add(_pick(_triggers[method.trigger]) ?? pretty(method.trigger));
     }
     if (method.heldItem != null) {
-      parts.add('con ${item(method.heldItem!)}');
+      parts.add(_texts.evoHolding(item(method.heldItem!)));
     }
-    if (method.minHappiness != null) parts.add('Amistad');
-    if (method.timeOfDay == 'day') parts.add('de día');
-    if (method.timeOfDay == 'night') parts.add('de noche');
-    if (parts.isEmpty) parts.add('Subir de nivel');
+    if (method.minHappiness != null) parts.add(_texts.evoFriendship);
+    if (method.timeOfDay == 'day') parts.add(_texts.evoDay);
+    if (method.timeOfDay == 'night') parts.add(_texts.evoNight);
+    if (parts.isEmpty) parts.add(_texts.evoLevelUp);
     return parts.join(' · ');
   }
 
   /// Nombre corto de una forma, sin la especie delante:
   /// ("charizard", "charizard-mega-x") -> "Mega X". La normal es «Normal».
-  static String form(PokemonForm form, String speciesName) {
-    if (form.isDefault) return 'Normal';
+  String form(PokemonForm form, String speciesName) {
+    if (form.isDefault) return _texts.formNormal;
     final name = form.name.startsWith('$speciesName-')
         ? form.name.substring(speciesName.length + 1)
         : form.name;
     return pretty(name.replaceAll('gmax', 'gigamax'));
   }
 
+  // Tablas: clave de PokeAPI -> (espanol, ingles).
+
   static const _stats = {
-    'hp': 'PS',
-    'attack': 'Ataque',
-    'defense': 'Defensa',
-    'special-attack': 'Ataque especial',
-    'special-defense': 'Defensa especial',
-    'speed': 'Velocidad',
+    'hp': ('PS', 'HP'),
+    'attack': ('Ataque', 'Attack'),
+    'defense': ('Defensa', 'Defense'),
+    'special-attack': ('Ataque especial', 'Special Attack'),
+    'special-defense': ('Defensa especial', 'Special Defense'),
+    'speed': ('Velocidad', 'Speed'),
   };
 
   static const _statsShort = {
-    'special-attack': 'At. esp.',
-    'special-defense': 'Def. esp.',
+    'special-attack': ('At. esp.', 'Sp. Atk'),
+    'special-defense': ('Def. esp.', 'Sp. Def'),
   };
 
   static const _eggGroups = {
-    'monster': 'Monstruo',
-    'water1': 'Agua 1',
-    'water2': 'Agua 2',
-    'water3': 'Agua 3',
-    'bug': 'Bicho',
-    'flying': 'Volador',
-    'ground': 'Campo',
-    'fairy': 'Hada',
-    'plant': 'Planta',
-    'humanshape': 'Humanoide',
-    'mineral': 'Mineral',
-    'indeterminate': 'Amorfo',
-    'ditto': 'Ditto',
-    'dragon': 'Dragón',
-    'no-eggs': 'Desconocido',
+    'monster': ('Monstruo', 'Monster'),
+    'water1': ('Agua 1', 'Water 1'),
+    'water2': ('Agua 2', 'Water 2'),
+    'water3': ('Agua 3', 'Water 3'),
+    'bug': ('Bicho', 'Bug'),
+    'flying': ('Volador', 'Flying'),
+    'ground': ('Campo', 'Field'),
+    'fairy': ('Hada', 'Fairy'),
+    'plant': ('Planta', 'Grass'),
+    'humanshape': ('Humanoide', 'Human-Like'),
+    'mineral': ('Mineral', 'Mineral'),
+    'indeterminate': ('Amorfo', 'Amorphous'),
+    'ditto': ('Ditto', 'Ditto'),
+    'dragon': ('Dragón', 'Dragon'),
+    'no-eggs': ('Desconocido', 'Undiscovered'),
   };
 
   static const _damageClasses = {
-    'physical': 'Físico',
-    'special': 'Especial',
-    'status': 'Estado',
+    'physical': ('Físico', 'Physical'),
+    'special': ('Especial', 'Special'),
+    'status': ('Estado', 'Status'),
   };
 
   static const _triggers = {
-    'shed': 'Muda',
-    'spin': 'Girar',
-    'tower-of-darkness': 'Torre de la Oscuridad',
-    'tower-of-waters': 'Torre del Agua',
-    'three-critical-hits': 'Tres golpes críticos',
-    'take-damage': 'Recibir daño',
-    'agile-style-move': 'Estilo rápido',
-    'strong-style-move': 'Estilo fuerte',
-    'recoil-damage': 'Daño de retroceso',
-    'other': 'Condición especial',
+    'shed': ('Muda', 'Shed'),
+    'spin': ('Girar', 'Spin'),
+    'tower-of-darkness': ('Torre de la Oscuridad', 'Tower of Darkness'),
+    'tower-of-waters': ('Torre del Agua', 'Tower of Waters'),
+    'three-critical-hits': ('Tres golpes críticos', 'Three critical hits'),
+    'take-damage': ('Recibir daño', 'Take damage'),
+    'agile-style-move': ('Estilo rápido', 'Agile style'),
+    'strong-style-move': ('Estilo fuerte', 'Strong style'),
+    'recoil-damage': ('Daño de retroceso', 'Recoil damage'),
+    'other': ('Condición especial', 'Special condition'),
   };
+
+  /// Objetos en ingles que no salen bien embellecidos.
+  static const _itemsEn = {'kings-rock': "King's Rock", 'up-grade': 'Up-Grade'};
 
   static const _items = {
     'water-stone': 'Piedra Agua',

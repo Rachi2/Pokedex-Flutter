@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 
 import '../pokemon_image.dart';
@@ -14,6 +15,10 @@ String _spriteUrl(int pokemonId) =>
 /// Arbol evolutivo: la cadena de arriba hacia abajo y, al lado de cada
 /// especie, sus formas (megas, gigamax...). Si la cadena se divide, las
 /// ramas van sangradas bajo la especie de la que salen.
+///
+/// Si el Pokemon no evoluciona pero tiene formas, la tarjeta se llama
+/// «Formas» y muestra solo sus miniaturas. Es el unico lugar donde se ven
+/// las formas en el detalle.
 class EvolutionSection extends StatelessWidget {
   const EvolutionSection({
     super.key,
@@ -39,18 +44,75 @@ class EvolutionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chain = this.chain;
+    final texts = context.texts;
 
+    if (chain != null && chain.evolves) {
+      return DetailSection(
+        title: texts.evolutionsTitle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final root in chain.roots)
+              _StageBranch(chain: chain, stage: root, section: this),
+          ],
+        ),
+      );
+    }
+
+    // Sin cadena: si tiene mas de una forma, la tarjeta pasa a ser de formas.
+    final forms = [
+      for (final list in formsBySpecies.values)
+        if (list.any((form) => form.id == currentPokemonId)) ...list,
+    ];
+    if (forms.length > 1) {
+      return DetailSection(
+        title: texts.infoForms,
+        child: _FormGallery(forms: forms, section: this),
+      );
+    }
     return DetailSection(
-      title: 'Evoluciones',
-      child: chain == null || !chain.evolves
-          ? const DetailEmptyNote('No evoluciona.')
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final root in chain.roots)
-                  _StageBranch(chain: chain, stage: root, section: this),
-              ],
-            ),
+      title: texts.evolutionsTitle,
+      child: DetailEmptyNote(texts.evolutionsNone),
+    );
+  }
+}
+
+/// Vitrina de formas: las miniaturas de todas las formas, la normal primero,
+/// para los Pokemon sin evoluciones (Eternatus, Mewtwo...).
+class _FormGallery extends StatelessWidget {
+  const _FormGallery({required this.forms, required this.section});
+
+  final List<PokemonForm> forms;
+  final EvolutionSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = DetailLabels.of(context);
+    final open = section.onOpenPokemon;
+    final current = section.currentPokemonId;
+    // La forma normal lleva el nombre de la especie ("eternatus").
+    final species =
+        forms.where((form) => form.isDefault).firstOrNull?.name ??
+        forms.first.name;
+    final sorted = [...forms]
+      ..sort((a, b) => a.isDefault == b.isDefault ? 0 : (a.isDefault ? -1 : 1));
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final form in sorted)
+          _FormTile(
+            label: labels.form(form, species),
+            speciesName: DetailLabels.pretty(species),
+            formId: form.id,
+            isCurrent: form.id == current,
+            large: true,
+            onTap: open == null || form.id == current
+                ? null
+                : () => open(form.id),
+          ),
+      ],
     );
   }
 }
@@ -153,7 +215,7 @@ class _StageRow extends StatelessWidget {
                   children: [
                     for (final form in forms)
                       _FormTile(
-                        label: DetailLabels.form(form, stage.name),
+                        label: DetailLabels.of(context).form(form, stage.name),
                         speciesName: DetailLabels.pretty(stage.name),
                         formId: form.id,
                         isCurrent: form.id == current,
@@ -191,13 +253,17 @@ class _StageTile extends StatelessWidget {
     final name = DetailLabels.pretty(stage.name);
     // La primera etapa no tiene requisito: su lista viene vacia.
     final method = stage.methods.isNotEmpty
-        ? DetailLabels.evolutionMethod(stage.methods.first)
+        ? DetailLabels.of(context).evolutionMethod(stage.methods.first)
         : null;
 
     return Semantics(
       button: onTap != null,
       selected: isCurrent,
-      label: [name, ?method, if (isCurrent) 'actual'].join(', '),
+      label: [
+        name,
+        ?method,
+        if (isCurrent) context.texts.currentPokemon,
+      ].join(', '),
       child: ExcludeSemantics(
         child: Material(
           color: isCurrent ? scheme.secondaryContainer : Colors.transparent,
@@ -212,7 +278,7 @@ class _StageTile extends StatelessWidget {
                   PokemonImage(
                     url: _spriteUrl(stage.speciesId),
                     size: 48,
-                    semanticLabel: 'Imagen de $name',
+                    semanticLabel: context.texts.imageOf(name),
                     pixelated: true,
                   ),
                   const SizedBox(width: 10),
@@ -257,6 +323,7 @@ class _FormTile extends StatelessWidget {
     required this.formId,
     required this.isCurrent,
     required this.onTap,
+    this.large = false,
   });
 
   final String label;
@@ -264,6 +331,9 @@ class _FormTile extends StatelessWidget {
   final int formId;
   final bool isCurrent;
   final VoidCallback? onTap;
+
+  /// Version grande, para la vitrina de formas (sin cadena al lado).
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -274,8 +344,8 @@ class _FormTile extends StatelessWidget {
       button: onTap != null,
       selected: isCurrent,
       label: [
-        'Forma $label de $speciesName',
-        if (isCurrent) 'actual',
+        context.texts.formOf(label, speciesName),
+        if (isCurrent) context.texts.currentPokemon,
       ].join(', '),
       child: ExcludeSemantics(
         child: Material(
@@ -285,15 +355,15 @@ class _FormTile extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),
             child: SizedBox(
-              width: 60,
+              width: large ? 84 : 60,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Column(
                   children: [
                     PokemonImage(
                       url: _spriteUrl(formId),
-                      size: 36,
-                      semanticLabel: 'Imagen de $label',
+                      size: large ? 56 : 36,
+                      semanticLabel: context.texts.imageOf(label),
                       pixelated: true,
                     ),
                     const SizedBox(height: 2),

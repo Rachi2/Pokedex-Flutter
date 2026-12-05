@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/l10n/l10n_context.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 
 import '../type_chip.dart';
@@ -19,11 +20,11 @@ class StatsSection extends StatelessWidget {
     final (bar, track) = _typeColors(theme);
 
     return DetailSection(
-      title: 'Estadísticas base',
+      title: context.texts.statsTitle,
       trailing: detail.stats.isEmpty
           ? null
           : Text(
-              'Total ${detail.totalBaseStats}',
+              context.texts.statsTotal(detail.totalBaseStats),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: bar,
                 fontWeight: FontWeight.w700,
@@ -31,7 +32,7 @@ class StatsSection extends StatelessWidget {
               ),
             ),
       child: detail.stats.isEmpty
-          ? const DetailEmptyNote('Sin estadísticas registradas.')
+          ? DetailEmptyNote(context.texts.statsEmpty)
           : Column(
               children: [
                 for (final stat in detail.stats)
@@ -78,9 +79,10 @@ class _StatRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final animate = !MediaQuery.disableAnimationsOf(context);
+    final labels = DetailLabels.of(context);
 
     return Semantics(
-      label: '${DetailLabels.stat(stat.name)}: ${stat.baseStat} de 255',
+      label: context.texts.statSemantics(labels.stat(stat.name), stat.baseStat),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
@@ -89,7 +91,7 @@ class _StatRow extends StatelessWidget {
               SizedBox(
                 width: 76,
                 child: Text(
-                  DetailLabels.statShort(stat.name),
+                  labels.statShort(stat.name),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
