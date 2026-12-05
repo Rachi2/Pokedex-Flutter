@@ -1,0 +1,12 @@
+{
+  "@@locale": "es",
+  "appTitle": "Pokédex",
+  "navCatalog": "Catálogo",
+  "navFavorites": "Favoritos",
+  "navTrivia": "Trivia",
+  "navSettings": "Ajustes",
+  "languageTitle": "Idioma",
+  "languageSystem": "Según el sistema",
+  "languageSpanish": "Español",
+  "languageEnglish": "Inglés"
+}
