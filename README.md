@@ -400,18 +400,34 @@ El indicador combina ícono y texto, tiene una etiqueta `Semantics` y anuncia lo
 
 ## Capturas
 
-Las capturas están en [docs/capturas](docs/capturas) (ENT-11).
+Capturas del teléfono de pruebas, en tema oscuro e inglés (ENT-11). Los archivos están en [docs/capturas](docs/capturas).
 
-| Pantalla | Archivo |
+**Catálogo**
+
+| Lista | Cuadrícula | Filtro por tipo |
+|---|---|---|
+| <img src="docs/capturas/catalogo-lista.jpg" width="200" alt="Catálogo en lista"> | <img src="docs/capturas/catalogo-cuadricula.jpg" width="200" alt="Catálogo en cuadrícula"> | <img src="docs/capturas/filtros.jpg" width="200" alt="Hoja de filtros con el tipo Fuego"> |
+
+**Detalle, favoritos y Pokémon Card**
+
+| Detalle | Debilidades, evoluciones y formas | Favoritos | Pokémon Card |
+|---|---|---|---|
+| <img src="docs/capturas/detalle.jpg" width="200" alt="Detalle de Charizard"> | <img src="docs/capturas/detalle-2.jpg" width="200" alt="Debilidades, evoluciones con Mega X, Mega Y y Gigamax, y habilidades de Charizard"> | <img src="docs/capturas/favoritos.jpg" width="200" alt="Pestaña de favoritos"> | <img src="docs/capturas/pokemon-card.jpg" width="200" alt="Pokémon Card de Exeggutor"> |
+
+**Trivia y ajustes**
+
+| Portada | Pregunta respondida | Marcador con logro | Ajustes |
+|---|---|---|---|
+| <img src="docs/capturas/trivia-portada.jpg" width="200" alt="Portada de la trivia"> | <img src="docs/capturas/trivia-pregunta.jpg" width="200" alt="Pregunta de la trivia respondida"> | <img src="docs/capturas/trivia-marcador.jpg" width="200" alt="Marcador final con un logro desbloqueado"> | <img src="docs/capturas/ajustes.jpg" width="200" alt="Pestaña de ajustes"> |
+
+**Indicador de conectividad en sus cuatro estados**
+
+| Estado | Captura |
 |---|---|
-| Catálogo en lista y en cuadrícula | `catalogo-lista.png`, `catalogo-cuadricula.png` |
-| Búsqueda y filtros | `filtros.png` |
-| Detalle | `detalle.png` |
-| Favoritos | `favoritos.png` |
-| Trivia: portada, pregunta y marcador | `trivia-portada.png`, `trivia-pregunta.png`, `trivia-marcador.png` |
-| Ajustes | `ajustes.png` |
-| Pokémon Card | `pokemon-card.png` |
-| Indicador: en línea, sincronizando, sin conexión y servicio no disponible | `indicador-en-linea.png`, `indicador-sincronizando.png`, `indicador-sin-conexion.png`, `indicador-no-disponible.png` |
+| En línea | <img src="docs/capturas/indicador-en-linea.jpg" width="400" alt="Indicador en línea"> |
+| Sincronizando | <img src="docs/capturas/indicador-sincronizando.jpg" width="400" alt="Indicador sincronizando"> |
+| Sin conexión | <img src="docs/capturas/indicador-sin-conexion.jpg" width="400" alt="Indicador sin conexión"> |
+| Servicio no disponible | <img src="docs/capturas/indicador-no-disponible.jpg" width="400" alt="Indicador servicio no disponible"> |
 
 ## Limitaciones conocidas
 
