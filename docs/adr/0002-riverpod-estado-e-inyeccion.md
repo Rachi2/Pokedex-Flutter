@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptado
 - **Fecha de registro:** 2026-11-06
+- **Última revisión:** 2026-12-06 (entrega final)
 
 ## Contexto
 
@@ -15,9 +16,11 @@ Usar **Riverpod 3** (`flutter_riverpod`) tanto para el estado como para la inyec
 
 - `Provider` para las dependencias: base de datos, cliente GraphQL, repositorios y casos de uso.
 - `StreamProvider` para los datos reactivos: catálogo, sincronización y conectividad.
-- `NotifierProvider` para el estado de pantalla y sus acciones: `catalogProvider` y `catalogActionsProvider`.
+- `StreamProvider` también para los datos del usuario: favoritos, ranking, logros y preferencias.
+- `NotifierProvider` para el estado de pantalla y sus acciones: `catalogProvider`, `catalogFilterProvider` y `triviaGameProvider`.
+- `Provider.family` y `NotifierProvider.autoDispose.family` cuando el estado depende de un id: `isFavoriteProvider(id)` y `detailDownloadProvider(id)`, que se descarta al cerrar el detalle.
 
-Los providers compartidos están en `core/di/core_providers.dart`, y los de la funcionalidad, en `features/pokemon/pokemon_providers.dart`. Los contratos del dominio se exponen con su tipo abstracto: `connectivityRepositoryProvider` devuelve `ConnectivityRepository`, no su implementación.
+Los providers compartidos están en `core/di/core_providers.dart`, y los de cada funcionalidad, en su archivo `*_providers.dart` (`pokemon`, `favorites`, `trivia` y `settings`). Los contratos del dominio se exponen con su tipo abstracto: `connectivityRepositoryProvider` devuelve `ConnectivityRepository`, no su implementación.
 
 ## Alternativas consideradas
 
@@ -35,7 +38,9 @@ Los providers compartidos están en `core/di/core_providers.dart`, y los de la f
 - `catalogProvider` combina base local, sincronización y conectividad observando otros providers, y `buildCatalogState` es una función pura y fácil de probar.
 - Las dependencias se reemplazan con `overrides` del `ProviderScope`, sin tocar el código de producción.
 - `ref.onDispose` centraliza el cierre de recursos, como la base de datos y el coordinador.
-- Como `CatalogState` es una clase sellada, el compilador obliga a la pantalla a cubrir todos los estados.
+- Como `CatalogState` y `TriviaGameState` son clases selladas, el compilador obliga a cada pantalla a cubrir todos los estados.
+- En `main.dart`, un `ProviderContainer` precarga el tema, el idioma y la vista antes de dibujar, y se le pasa a la app: lo leído no se vuelve a pedir.
+- `autoDispose` resuelve la restauración al abrir el detalle: cada apertura crea el provider de nuevo y vuelve a descargar.
 
 **Negativas**
 

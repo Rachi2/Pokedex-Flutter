@@ -171,7 +171,7 @@ Cada funcionalidad dentro de `features/` tiene sus carpetas `data`, `domain` y `
 - **Tabla de tipos:** `typeEfficacyQuery` trae los 18 tipos y los 324 multiplicadores de daño. Se descarga una sola vez, la primera vez que se abre un detalle, porque no cambia.
 - **Paginación por offset** en el catálogo, con páginas de 50 (`catalogPageSize`). El servicio admite `limit` y `offset`, y al ordenar por `id` las páginas salen siempre en el mismo orden. El siguiente offset se guarda en `sync_metadata`, para continuar donde se quedó aunque se cierre la aplicación.
 - **Timeout:** 10 segundos por consulta.
-- **Errores:** se traducen a `NetworkFailure`, `TimeoutFailure`, `ServerFailure`, `PartialResponseFailure` o `UnknownFailure`, según corresponda. Los registros que llegan incompletos se descartan al convertir el JSON.
+- **Errores:** se traducen a `NetworkFailure`, `TimeoutFailure`, `ServerFailure` (con sus casos `RateLimitFailure` y `PartialResponseFailure`) o `UnknownFailure`, según corresponda. Los registros que llegan incompletos se descartan al convertir el JSON.
 
 ## Estrategia de sincronización
 
@@ -285,7 +285,7 @@ Los empates se desempatan por número. Además, cada clave primaria compuesta fu
 | Código | Decisión | Dónde está documentada |
 |---|---|---|
 | PS-01 | Modelo de datos con claves, relaciones e índices | [Persistencia local](#persistencia-local) |
-| PS-02 | Catálogo completo en segundo plano al empezar; detalle e imágenes bajo demanda | [Estrategia de sincronización](#estrategia-de-sincronización) |
+| PS-02 | Catálogo completo en segundo plano al empezar; detalle e imágenes bajo demanda | [Estrategia de sincronización](#estrategia-de-sincronización) y [ADR-0004](docs/adr/0004-detalle-bajo-demanda.md) |
 | PS-03 | Los datos se consideran desactualizados en cada apertura, reconexión y cada 5 minutos; el detalle, cada vez que se abre. No se compara por fecha: se vuelve a descargar | [Estrategia Offline-First](#estrategia-offline-first) |
 | PS-04 | Automática al abrir, al reconectar y cada 5 minutos; manual al deslizar la lista hacia abajo o con «Reintentar» | [Estrategia de sincronización](#estrategia-de-sincronización) |
 | PS-05 | Los ids de PokeAPI identifican cada registro | [Persistencia local](#persistencia-local) |
@@ -295,7 +295,7 @@ Los empates se desempatan por número. Además, cada clave primaria compuesta fu
 | PS-09 | `sync_metadata` guarda estado y fecha, y el indicador los muestra | [Gestión de conectividad](#gestión-de-conectividad) |
 | PS-10 | Reintentos con espera creciente, error guardado y migraciones | [Estrategia de sincronización](#estrategia-de-sincronización) y [Persistencia local](#persistencia-local) |
 | PS-11 | Datos del usuario sin claves foráneas y fuera de la sincronización | [Persistencia local](#persistencia-local) |
-| PS-12 | Sobrescritura en cada actualización y al abrir el detalle | [Estrategia de sincronización](#estrategia-de-sincronización) |
+| PS-12 | Sobrescritura en cada actualización y al abrir el detalle | [Estrategia de sincronización](#estrategia-de-sincronización) y [ADR-0003](docs/adr/0003-restauracion-por-sobrescritura.md) |
 
 ## Inspección de la base de datos
 
@@ -428,6 +428,8 @@ Las capturas están en [docs/capturas](docs/capturas) (ENT-11).
 
 - [ADR-0001: Drift como fuente de verdad](docs/adr/0001-drift-como-fuente-de-verdad.md)
 - [ADR-0002: Riverpod para estado e inyección de dependencias](docs/adr/0002-riverpod-estado-e-inyeccion.md)
+- [ADR-0003: Restauración por sobrescritura](docs/adr/0003-restauracion-por-sobrescritura.md)
+- [ADR-0004: Catálogo completo y detalle bajo demanda](docs/adr/0004-detalle-bajo-demanda.md)
 
 ## Uso de inteligencia artificial
 
