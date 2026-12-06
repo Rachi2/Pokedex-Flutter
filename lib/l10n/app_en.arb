@@ -162,7 +162,5 @@
   "settingsDebug": "Debug",
   "simulateOutage": "Simulate API outage",
   "simulateOutageBody": "PokeAPI requests fail even with a connection. Useful to test the retries and the \"Service unavailable\" state.",
-  "triviaPreview": "Trivia preview",
-  "movesReverseHint": "Tap it again to reverse the order",
-  "triviaPreviewBody": "A game with sample data, in Spanish and English, while its providers are not connected yet."
+  "movesReverseHint": "Tap it again to reverse the order"
 }

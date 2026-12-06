@@ -566,12 +566,5 @@ class AppLocalizationsEn extends AppLocalizations {
       'PokeAPI requests fail even with a connection. Useful to test the retries and the \"Service unavailable\" state.';
 
   @override
-  String get triviaPreview => 'Trivia preview';
-
-  @override
   String get movesReverseHint => 'Tap it again to reverse the order';
-
-  @override
-  String get triviaPreviewBody =>
-      'A game with sample data, in Spanish and English, while its providers are not connected yet.';
 }

@@ -6,7 +6,6 @@ import 'package:pokedex/l10n/app_localizations.dart';
 
 import '../../../../core/di/core_providers.dart';
 import '../../../../core/network/api_outage_simulator.dart';
-import '../../../trivia/presentation/pages/trivia_preview_page.dart';
 import '../../domain/entities/app_settings.dart';
 import '../providers/settings_provider.dart';
 
@@ -41,17 +40,6 @@ class SettingsPage extends ConsumerWidget {
               // El monitor comprueba la API cada 30 s; asi lo hace ya.
               ref.read(connectivityRepositoryProvider).recheck();
             },
-          ),
-          ListTile(
-            leading: const Icon(Icons.quiz_outlined),
-            title: Text(texts.triviaPreview),
-            subtitle: Text(texts.triviaPreviewBody),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const TriviaPreviewPage(),
-              ),
-            ),
           ),
         ],
       ],

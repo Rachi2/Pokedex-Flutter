@@ -567,12 +567,5 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las consultas a PokeAPI fallan aunque haya red. Sirve para probar los reintentos y el estado «Servicio no disponible».';
 
   @override
-  String get triviaPreview => 'Vista previa de la trivia';
-
-  @override
   String get movesReverseHint => 'Tócalo de nuevo para invertir el orden';
-
-  @override
-  String get triviaPreviewBody =>
-      'Una partida con datos de prueba, en español e inglés, mientras sus providers no están conectados.';
 }
