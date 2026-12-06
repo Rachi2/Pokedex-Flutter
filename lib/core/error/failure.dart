@@ -1,5 +1,5 @@
-/// Jerarquia de errores de la app: los que entiende la capa de dominio.
-/// La capa de data traduce los errores tecnicos a uno de estos tipos.
+/// Jerarquía de errores de la app: los que entiende la capa de dominio.
+/// La capa de data traduce los errores técnicos a uno de estos tipos.
 sealed class Failure {
   final String message;
 
