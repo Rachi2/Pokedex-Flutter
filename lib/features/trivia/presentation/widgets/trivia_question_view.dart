@@ -47,12 +47,43 @@ class TriviaQuestionView extends StatelessWidget {
   final ValueChanged<Pokemon> onAnswer;
   final VoidCallback onNext;
 
+  /// Lo que no es imagen en vertical, al 100 %: márgenes, encabezado,
+  /// cuatro opciones y el botón de seguir. Crece con el tamaño del texto.
+  static double _fixedHeight(double textScale) {
+    final line = 24 * textScale;
+    final option = (line + 24).clamp(52.0, double.infinity) + 8;
+    return 40 + (line * 2 + 10) + 24 + option * 4 + 62;
+  }
+
+  /// Alto mínimo de la tarjeta de la silueta para que la pantalla entre
+  /// sin desplazarse.
+  static const _minImageBox = 140.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
 
+    final feedback = Semantics(
+      liveRegion: true,
+      child: Text(
+        _feedback,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    final timer = TriviaTimerBar(
+      texts: texts,
+      secondsLeft: secondsLeft,
+      secondsTotal: secondsTotal,
+    );
+
+    // Marcador arriba: mientras se juega, el tiempo; ya respondida, el
+    // resultado de la pregunta en el mismo lugar (el tiempo ya no importa).
     final top = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -74,84 +105,132 @@ class TriviaQuestionView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        TriviaTimerBar(
-          texts: texts,
-          secondsLeft: secondsLeft,
-          secondsTotal: secondsTotal,
+        // Mismo alto con el tiempo o con el resultado: la silueta no salta.
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: 28 * textScale),
+          child: Center(child: answered ? feedback : timer),
         ),
       ],
     );
 
-    final image = TriviaSilhouette(
-      texts: texts,
-      pokemon: pokemon,
-      revealed: answered,
-      size: isLandscape ? 170 : 220,
+    final buttons = [
+      for (final option in options)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: TriviaOptionButton(
+            texts: texts,
+            label: option.displayName,
+            state: _stateOf(option),
+            onPressed: answered ? null : () => onAnswer(option),
+          ),
+        ),
+    ];
+
+    final next = FilledButton(
+      onPressed: onNext,
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      child: Text(number == total ? texts.seeResult : texts.next),
     );
 
-    final answers = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final option in options)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: TriviaOptionButton(
-              texts: texts,
-              label: option.displayName,
-              state: _stateOf(option),
-              onPressed: answered ? null : () => onAnswer(option),
-            ),
-          ),
-        if (answered) ...[
-          const SizedBox(height: 4),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              _feedback,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          FilledButton(
-            onPressed: onNext,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            child: Text(number == total ? texts.seeResult : texts.next),
-          ),
-        ],
-      ],
+    // Botón guardado: antes de responder ocupa su lugar sin verse, así la
+    // silueta no cambia de tamaño al aparecer.
+    final reservedNext = Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Visibility(
+        visible: answered,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: next,
+      ),
     );
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: isLandscape
-          ? Column(
+    if (isLandscape) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            top,
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TriviaSilhouette(
+                    texts: texts,
+                    pokemon: pokemon,
+                    revealed: answered,
+                    size: 170,
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [...buttons, if (answered) next],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final room = constraints.maxHeight - _fixedHeight(textScale);
+
+        // Pantalla justa: la silueta toma el alto que sobra, así el botón
+        // de seguir se ve sin desplazarse.
+        if (room >= _minImageBox) {
+          return Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 top,
                 const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: image),
-                    const SizedBox(width: 20),
-                    Expanded(child: answers),
-                  ],
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => TriviaSilhouette(
+                      texts: texts,
+                      pokemon: pokemon,
+                      revealed: answered,
+                      size: (box.maxHeight - 32).clamp(80.0, 220.0),
+                    ),
+                  ),
                 ),
-              ],
-            )
-          : Column(
-              children: [
-                top,
-                const SizedBox(height: 16),
-                image,
-                const SizedBox(height: 16),
-                answers,
+                const SizedBox(height: 12),
+                ...buttons,
+                reservedNext,
               ],
             ),
+          );
+        }
+
+        // Texto muy grande o pantalla baja: no cabe todo, así que se
+        // desplaza, con una silueta más chica.
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              top,
+              const SizedBox(height: 12),
+              TriviaSilhouette(
+                texts: texts,
+                pokemon: pokemon,
+                revealed: answered,
+                size: 160,
+              ),
+              const SizedBox(height: 12),
+              ...buttons,
+              if (answered) next,
+            ],
+          ),
+        );
+      },
     );
   }
 
