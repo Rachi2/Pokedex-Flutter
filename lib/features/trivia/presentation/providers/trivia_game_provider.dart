@@ -41,6 +41,9 @@ final triviaGameProvider =
 class TriviaGameNotifier extends Notifier<TriviaGameState> {
   Timer? _clock;
 
+  /// false mientras la pestaña de la trivia no se ve.
+  bool _visible = true;
+
   @override
   TriviaGameState build() {
     ref.onDispose(_stopClock);
@@ -96,6 +99,23 @@ class TriviaGameNotifier extends Notifier<TriviaGameState> {
     _startClock();
   }
 
+  /// Freno del reloj: la pestaña dejó de verse; el cronómetro se queda
+  /// quieto.
+  void pause() {
+    _visible = false;
+    _stopClock();
+  }
+
+  /// Reloj reanudado: si hay una pregunta sin responder, sigue desde donde
+  /// quedó.
+  void resume() {
+    _visible = true;
+    final playing = state;
+    if (playing is TriviaPlaying && !playing.answered && _clock == null) {
+      _startClock();
+    }
+  }
+
   /// Volver a la portada (abandona la partida sin guardarla).
   void backToHome() {
     _stopClock();
@@ -105,6 +125,7 @@ class TriviaGameNotifier extends Notifier<TriviaGameState> {
   /// Cronometro: baja un segundo cada segundo; en 0 cuenta como fallo.
   void _startClock() {
     _stopClock();
+    if (!_visible) return;
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       final playing = state;
       if (playing is! TriviaPlaying || playing.answered) return _stopClock();

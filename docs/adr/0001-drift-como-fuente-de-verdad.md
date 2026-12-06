@@ -2,12 +2,13 @@
 
 - **Estado:** Aceptado
 - **Fecha de registro:** 2026-11-06
+- **Última revisión:** 2026-12-06 (entrega final)
 
 ## Contexto
 
 La aplicación debe funcionar con y sin conexión. El enunciado exige que la interfaz lea de una persistencia local observable (OF-16, OF-17) y aclara que una caché de respuestas de red no satisface el proyecto (§6.5): las búsquedas, los filtros y el orden deben funcionar sin red sobre datos locales, incluso en consultas que nunca se hicieron antes.
 
-También se necesita guardar datos del usuario, como los favoritos, que no existen en PokeAPI y no deben verse afectados por la sincronización (PS-11). Además, cada página se guarda junto con sus metadatos, y una interrupción no debe dejar datos a medias (RNF-RES-04).
+También se necesita guardar datos del usuario, como los favoritos, las partidas de la trivia y los logros, que no existen en PokeAPI y no deben verse afectados por la sincronización (PS-11). Además, cada página se guarda junto con sus metadatos, y una interrupción no debe dejar datos a medias (RNF-RES-04).
 
 ## Decisión
 
@@ -31,11 +32,13 @@ El flujo es siempre el mismo: la respuesta remota se valida, se guarda en una tr
 - El comportamiento con y sin conexión es el mismo código: la interfaz siempre lee de la base.
 - Las restricciones de la base y el `upsert` evitan duplicados.
 - Las transacciones impiden que quede una página guardada a medias.
-- Filtrar y ordenar con SQL e índices queda disponible para la entrega final.
+- La búsqueda, los filtros y el orden del catálogo son una consulta SQL con índices (`watchCatalog`), así que funcionan sin red sobre todo lo guardado, aunque esa combinación nunca se haya pedido antes.
+- El detalle completo (estadísticas, habilidades, movimientos, cadena evolutiva) se guarda en 13 tablas relacionadas y se emite como un solo stream.
+- La trivia arma sus preguntas con una consulta sobre el catálogo guardado y guarda el ranking y los logros en la misma base.
 
 **Negativas**
 
 - Requiere generación de código (`build_runner`) cada vez que cambian las tablas. Los `.g.dart` se guardan en el repositorio.
 - Hay tres formas de un mismo Pokémon (DTO, fila de Drift y entidad), con sus mapeadores.
-- Cada cambio de esquema exige escribir una migración.
-- Las imágenes no están en la base. Se guardan aparte, con `cached_network_image`, así que hay que definir su límite y su limpieza por separado (PS-08).
+- Cada cambio de esquema exige escribir una migración. En el proyecto fueron tres (de la versión 1 a la 4), y cada una se probó desde las versiones anteriores.
+- Las imágenes no están en la base. Se guardan aparte, en `PokemonImageCache` (`flutter_cache_manager`), con su propio límite de 3000 archivos y 90 días sin uso (PS-08).

@@ -15,6 +15,7 @@ class CatalogPreferencesLocalDataSource {
 
   /// Clave de la fila en preferences.
   static const filterKey = 'catalog_filter';
+
   /// Clave de la fila de la vista (lista o cuadricula).
   static const layoutKey = 'catalog_layout';
 

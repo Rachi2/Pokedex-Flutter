@@ -9,6 +9,7 @@ import 'package:pokedex/features/pokemon/presentation/pages/catalog_page.dart';
 import 'package:pokedex/features/pokemon/presentation/providers/catalog_provider.dart';
 import 'package:pokedex/features/settings/presentation/pages/settings_page.dart';
 import 'package:pokedex/features/trivia/presentation/pages/trivia_page.dart';
+import 'package:pokedex/features/trivia/presentation/providers/trivia_game_provider.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
 
 /// Armazon de las pantallas principales: el indicador de conectividad fijo
@@ -22,6 +23,33 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   var _selectedIndex = 0;
+
+  static const _triviaTab = 2;
+
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // App en segundo plano: el reloj de la trivia también se detiene.
+    _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(triviaGameProvider.notifier).pause(),
+      onShow: _syncTriviaClock,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Guardián del cronómetro: la trivia solo cuenta el tiempo mientras su
+  /// pestaña está a la vista.
+  void _syncTriviaClock() {
+    final game = ref.read(triviaGameProvider.notifier);
+    _selectedIndex == _triviaTab ? game.resume() : game.pause();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +97,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                   const FavoritesPage(),
                   // Desde el aviso de pocos Pokémon se salta al catálogo.
                   TriviaPage(
-                    onOpenCatalog: () => setState(() => _selectedIndex = 0),
+                    onOpenCatalog: () {
+                      setState(() => _selectedIndex = 0);
+                      _syncTriviaClock();
+                    },
                   ),
                   const SettingsPage(),
                 ],
@@ -82,6 +113,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
+          _syncTriviaClock();
         },
         destinations: [
           NavigationDestination(
