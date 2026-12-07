@@ -105,73 +105,106 @@ class _CatalogToolbarState extends State<CatalogToolbar> {
     final activeFilters =
         (typeId == null ? 0 : 1) + (generationId == null ? 0 : 1);
 
+    // Barra compacta: con el telefono en horizontal la pantalla es baja, asi
+    // que el buscador y los botones van en una sola fila y el buscador es
+    // mas delgado, para dejarle mas alto a la lista.
+    final landscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    final search = TextField(
+      controller: _searchController,
+      onChanged: (text) => widget.onFilterChanged(_copy(query: text)),
+      textInputAction: TextInputAction.search,
+      style: landscape ? theme.textTheme.bodyMedium : null,
+      decoration: InputDecoration(
+        isDense: landscape,
+        hintText: context.texts.searchHint,
+        prefixIcon: const Icon(Icons.search_rounded),
+        // El boton de borrar aparece solo si hay texto.
+        suffixIcon: ValueListenableBuilder(
+          valueListenable: _searchController,
+          builder: (context, value, _) => value.text.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  tooltip: context.texts.searchClear,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    _searchController.clear();
+                    widget.onFilterChanged(_copy(query: ''));
+                  },
+                ),
+        ),
+        filled: true,
+        fillColor: scheme.surfaceContainerHigh,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide.none,
+        ),
+        contentPadding: EdgeInsets.symmetric(vertical: landscape ? 10 : 14),
+      ),
+    );
+
+    final filtersButton = Badge(
+      isLabelVisible: activeFilters > 0,
+      label: Text('$activeFilters'),
+      child: OutlinedButton.icon(
+        onPressed: _openFilters,
+        icon: const Icon(Icons.tune_rounded, size: 18),
+        label: Text(context.texts.filtersButton),
+      ),
+    );
+
+    // Un solo boton que alterna: muestra la vista a la que cambia.
+    final layoutButton = widget.layout == CatalogLayout.grid
+        ? IconButton(
+            tooltip: context.texts.viewList,
+            icon: const Icon(Icons.view_list_rounded),
+            onPressed: () => widget.onLayoutChanged(CatalogLayout.list),
+          )
+        : IconButton(
+            tooltip: context.texts.viewGrid,
+            icon: const Icon(Icons.grid_view_rounded),
+            onPressed: () => widget.onLayoutChanged(CatalogLayout.grid),
+          );
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        landscape ? 4 : 8,
+        16,
+        landscape ? 2 : 4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _searchController,
-            onChanged: (text) => widget.onFilterChanged(_copy(query: text)),
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: context.texts.searchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
-              // El boton de borrar aparece solo si hay texto.
-              suffixIcon: ValueListenableBuilder(
-                valueListenable: _searchController,
-                builder: (context, value, _) => value.text.isEmpty
-                    ? const SizedBox.shrink()
-                    : IconButton(
-                        tooltip: context.texts.searchClear,
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          _searchController.clear();
-                          widget.onFilterChanged(_copy(query: ''));
-                        },
-                      ),
-              ),
-              filled: true,
-              fillColor: scheme.surfaceContainerHigh,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(28),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          if (landscape)
+            // Todo en una fila: el buscador toma el espacio libre y el
+            // boton de la vista queda pegado a la derecha.
+            Row(
+              children: [
+                Expanded(child: search),
+                const SizedBox(width: 12),
+                filtersButton,
+                const SizedBox(width: 8),
+                _SortMenu(filter: filter, onChanged: _sortTo),
+                layoutButton,
+              ],
+            )
+          else ...[
+            search,
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                filtersButton,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: _SortMenu(filter: filter, onChanged: _sortTo),
+                ),
+                const Spacer(),
+                layoutButton,
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Badge(
-                isLabelVisible: activeFilters > 0,
-                label: Text('$activeFilters'),
-                child: OutlinedButton.icon(
-                  onPressed: _openFilters,
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: Text(context.texts.filtersButton),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: _SortMenu(filter: filter, onChanged: _sortTo),
-              ),
-              const Spacer(),
-              // Un solo boton que alterna: muestra la vista a la que cambia.
-              if (widget.layout == CatalogLayout.grid)
-                IconButton(
-                  tooltip: context.texts.viewList,
-                  icon: const Icon(Icons.view_list_rounded),
-                  onPressed: () => widget.onLayoutChanged(CatalogLayout.list),
-                )
-              else
-                IconButton(
-                  tooltip: context.texts.viewGrid,
-                  icon: const Icon(Icons.grid_view_rounded),
-                  onPressed: () => widget.onLayoutChanged(CatalogLayout.grid),
-                ),
-            ],
-          ),
+          ],
           if (activeFilters > 0) ...[
             const SizedBox(height: 4),
             Wrap(
